@@ -1,0 +1,832 @@
+<!DOCTYPE html><html class="dark" lang="en"><svg class="inline-defs-container" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-primary-fixed": "#0f0069", "on-primary": "#1e00a5", "outline": "#918fa1", "tertiary-fixed-dim": "#c6c0fe", "on-secondary-container": "#b5abff", "on-secondary": "#2c0e94", "surface": "#0f131e", "on-error": "#690005", "error-container": "#93000a", "surface-variant": "#313441", "surface-bright": "#353945", "on-error-container": "#ffdad6", "primary-container": "#5046e5", "on-surface": "#dfe2f2", "tertiary-fixed": "#e4dfff", "surface-container": "#1b1f2b", "surface-container-lowest": "#0a0e19", "secondary": "#c7bfff", "tertiary-container": "#5f5a91", "on-primary-fixed-variant": "#3422cc", "primary-fixed": "#e2dfff", "surface-container-low": "#171b27", "on-tertiary-fixed-variant": "#454075", "on-tertiary": "#2e295d", "background": "#0f131e", "on-secondary-fixed": "#180065", "primary": "#c3c0ff", "on-secondary-fixed-variant": "#4330aa", "surface-container-high": "#262a36", "secondary-fixed": "#e5deff", "on-tertiary-container": "#ddd7ff", "inverse-surface": "#dfe2f2", "on-primary-container": "#dbd8ff", "on-surface-variant": "#c7c4d8", "outline-variant": "#464555", "inverse-primary": "#4e44e3", "tertiary": "#c6c0fe", "primary-fixed-dim": "#c3c0ff", "inverse-on-surface": "#2c303c", "on-tertiary-fixed": "#191347", "surface-dim": "#0f131e", "surface-tint": "#c3c0ff", "secondary-container": "#4330aa", "secondary-fixed-dim": "#c7bfff", "error": "#ffb4ab", "on-background": "#dfe2f2", "surface-container-highest": "#313441" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1.5rem", "space-xs": "0.25rem", "gutter-sm": "1rem", "gutter-lg": "2rem", "margin-sm": "1rem", "space-sm": "0.5rem", "space-xl": "2rem", "margin-lg": "3rem", "space-lg": "1.5rem", "space-md": "1rem", "margin": "2rem" }, "fontFamily": { "headline-sm": ["Manrope"], "display-lg": ["Manrope"], "headline-md": ["Manrope"], "headline-lg": ["Manrope"], "label-md": ["Inter"], "body-lg": ["Inter"], "body-sm": ["Inter"], "body-md": ["Inter"], "display-lg-mobile": ["Manrope"], "title-md": ["Inter"], "label-sm": ["Inter"], "telemetry-num": ["Manrope"] }, "fontSize": { "headline-sm": ["20px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "display-lg": ["56px", {"lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700"}], "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600"}], "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600"}], "body-lg": ["16px", {"lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "400"}], "body-sm": ["12px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400"}], "body-md": ["14px", {"lineHeight": "22px", "letterSpacing": "0.005em", "fontWeight": "400"}], "display-lg-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "title-md": ["16px", {"lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600"}], "label-sm": ["10px", {"lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600"}], "telemetry-num": ["44px", {"lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "800"}] } } } };</script><style>nav a[data-path]:not([data-path="daily-planner"]):hover { background: rgba(87, 112, 122, 0.12) !important; color: #FFFFFF !important; box-shadow: inset 0 0 12px rgba(123, 145, 156, 0.12); transform: translateX(2px); } nav a[data-path]:not([data-path="daily-planner"]):hover span { color: #FFFFFF !important; } nav a[data-path]:not([data-path="daily-planner"]):hover .material-symbols-outlined { color: #c3c6cf !important; }</style></head><body class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen selection:bg-primary-container selection:text-on-primary-container"><aside class="fixed left-0 top-0 h-full w-72 bg-surface/90 backdrop-blur-2xl z-50 flex flex-col justify-between shadow-[0_0_40px_rgba(80,70,229,0.12)]" style="background: rgba(19, 29, 35, 0.65); backdrop-filter: blur(16px) saturate(180%); border-right: 1px solid rgba(123, 145, 156, 0.2); box-shadow: rgba(255, 255, 255, 0.05) -1px 0px 0px 0px inset;"><div class="flex flex-col"><div class="p-space-lg flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm"><img alt="AirAware AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrC04QhpHIMAIyZAj7X70zYmrhUhH2c3M7cWi0FbXYJacfF6hyN5HRFo8CGgq2BQKaE2ksOyxyY4g_HOPbxdltvFpbkXahl_0onqk5dzWgxgs9Nf2nurBlaZljM5QkTG0n4M9HwdNCayIJbV8LWXmU_19rzGnFE8D6Q53avpC6A91h05kfnCKU80KQ5y1N6TTrP95qbWmLqYO7Eigw5UAeRpteiZazm0OvofW2XevnEA1A"><span class="font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">AirAware <span class="text-primary">AI</span></span></div><div class="inline-flex items-center gap-1.5 self-start px-space-sm py-0.5 rounded-full bg-surface-container-high/60"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Atmospheric Intelligence v2.4</span></div></div><div class="px-space-md py-space-xs"><div class="px-space-sm py-1 font-label-sm text-label-sm text-outline uppercase tracking-wider">Observatory Matrix</div></div><nav class="flex flex-col gap-1 px-space-md" data-active-classes="bg-primary-container text-on-primary-container shadow-[0_0_20px_rgba(80,70,229,0.45)]"><a class="group flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="overview" href="#" style="transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><span class="font-body-md text-body-md font-medium">Overview</span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="airmap" href="#" style="transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><span class="font-body-md text-body-md font-medium">AirMap</span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="ai-advisor" href="#" style="transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><span class="font-body-md text-body-md font-medium">AI Advisor</span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="indoor-intelligence" href="#" style="transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><span class="font-body-md text-body-md font-semibold">Indoor Intelligence</span><span class="w-2 h-2 rounded-full bg-primary-fixed shadow-[0_0_8px_#c3c0ff] animate-pulse"></span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="daily-planner" href="#" style="background: linear-gradient(90deg, rgba(87, 112, 122, 0.24) 0%, rgba(87, 112, 122, 0.08) 100%); border-left: 3px solid rgb(87, 112, 122); box-shadow: rgba(87, 112, 122, 0.35) 0px 0px 16px -2px, rgba(123, 145, 156, 0.15) 0px 0px 8px inset; color: rgb(222, 220, 220);"><span class="font-body-md text-body-md font-semibold text-[#DEDCDC]">Daily Planner</span><span class="w-1.5 h-1.5 rounded-full bg-[#7B919C] shadow-[0_0_8px_#57707A]"></span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="my-impact" href="#" style="transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><span class="font-body-md text-body-md font-medium">My Impact</span></a><a class="group flex items-center justify-between px-space-md py-2.5 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-200" data-path="community" href="#" style="transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);"><span class="font-body-md text-body-md font-medium">Community</span></a></nav></div><div class="p-space-md"><div class="p-space-md rounded-2xl bg-surface-container/60 backdrop-blur-xl flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-outline uppercase">Sensor Health</span><span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>99.8% Online</span></div><div class="w-full bg-surface-container-highest rounded-full h-1"><div class="bg-primary-container h-1 rounded-full w-[99.8%]"></div></div><div class="flex items-center justify-between text-outline font-label-sm text-label-sm pt-1"><span>4,291 Sat Nodes</span><span>Zero Drift</span></div></div></div></aside><div class="pl-72 flex flex-col min-h-screen bg-surface-container-lowest"><header class="fixed top-0 left-72 right-0 h-20 bg-surface/80 backdrop-blur-2xl z-40 px-gutter flex items-center justify-between shadow-[0_1px_16px_rgba(0,0,0,0.35)]"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-2 rounded-xl"><span class="material-symbols-outlined text-primary text-xl">share_location</span><div class="flex flex-col"><span class="font-label-sm text-label-sm text-outline leading-tight">Active District</span><span class="font-body-md text-body-md font-semibold text-on-surface flex items-center gap-1">Metropolitan Metro District • Station 04<span class="material-symbols-outlined text-sm text-outline">expand_more</span></span></div></div><div class="hidden xl:flex items-center gap-space-sm pl-space-md"><div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div><div class="flex flex-col"><span class="font-label-sm text-label-sm text-secondary font-medium uppercase">Real-Time Satellite &amp; Sensor Mesh</span><span class="font-body-sm text-body-sm text-outline">Synced 2m ago via DeepOrbital Array</span></div></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-space-sm px-space-md py-1.5 rounded-full bg-surface-container-high/80"><span class="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_#8B7CF6]"></span><span class="font-label-md text-label-md text-on-surface font-semibold">Clean Air Index: <span class="text-primary">Optimum (AQI 24)</span></span></div><button class="relative p-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-2xl">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full shadow-[0_0_8px_#8B7CF6]"></span></button><div class="flex items-center gap-space-sm pl-space-sm"><div class="relative"><img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-primary/40" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3BRE8-dy2ugZkQpfNX53IXK5SZ1lzho_8XtB3UYuWoxGEvZq8RSkThz07Durs-NFnP3mSRWsX8VZ_LhgnpezjMOpaeI5hMnSj7dWPwWBni-NVc95_ae422ciTKX0wH1ezdgaFRM1BrqlpCb3zb9InsE2IE56LMOfkndQJzFAKdOwY1PKphgheCaFTe2GJ5rG_jganevL6dg3A00-qm9jhUswbJGWM9pFGI1cD6uR"><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary ring-2 ring-surface"></span></div><div class="hidden lg:flex flex-col"><span class="font-body-md text-body-md font-semibold text-on-surface leading-tight">Dr. Elena Vance</span><span class="font-label-sm text-label-sm text-outline">Senior Environmental Fellow</span></div></div></div></header><main class="relative pt-20 w-full flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-variant/20 via-surface-container-lowest to-surface-container-lowest px-gutter py-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- TOP HERO / ADAPTIVE SYNTHESIS HEADER -->
+<section class="relative w-full rounded-2xl bg-surface-container/70 backdrop-blur-2xl p-space-lg shadow-xl overflow-hidden">
+<!-- Atmospheric subtle ambient haze diffusion -->
+<div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-primary-container/20 blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-secondary-container/15 blur-3xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-space-lg">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/30 text-primary font-label-sm text-label-sm uppercase tracking-wider shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+            Predictive Diurnal Engine Active
+          </span>
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-secondary">model_training</span>
+            AeroNeural v4.8 • Inversion Calibration 99.4%
+          </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">
+          Atmospheric Daily Planner <span class="text-primary font-normal">/ Dynamic Schedule Synthesis</span>
+</h1>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Real-time diurnal pollution curve synchronization, inhalation exposure mitigation routines, and automated calendar adaptation for Dr. Elena Vance &amp; Household.
+        </p>
+</div>
+<!-- Quick Action Controls & Household Switcher -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-sm">
+<div class="flex items-center p-1 rounded-xl bg-surface-container-high/90 shadow-inner">
+<button class="profile-btn px-3 py-1.5 rounded-lg font-label-md text-label-md transition-all text-on-primary-container bg-primary-container shadow-sm font-semibold" id="profile-all" onclick="selectProfile('all')" style="background-color: rgb(87, 112, 122); color: rgb(222, 220, 220);">
+            All Household
+          </button>
+<button class="profile-btn px-3 py-1.5 rounded-lg font-label-md text-label-md transition-all text-outline hover:text-on-surface" id="profile-elena" onclick="selectProfile('elena')">
+            Elena (Solo)
+          </button>
+<button class="profile-btn px-3 py-1.5 rounded-lg font-label-md text-label-md transition-all text-outline hover:text-on-surface flex items-center gap-1" id="profile-leo" onclick="selectProfile('leo')">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+            Leo (Pediatric Asthma)
+          </button>
+<button class="profile-btn px-3 py-1.5 rounded-lg font-label-md text-label-md transition-all text-outline hover:text-on-surface" id="profile-mark" onclick="selectProfile('mark')">
+            Mark (Transit)
+          </button>
+</div>
+<button class="relative group flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-high hover:bg-surface-bright text-secondary font-label-md text-label-md transition-all shadow-sm" onclick="triggerCalendarSync()">
+<span class="material-symbols-outlined text-lg text-primary group-hover:rotate-180 transition-transform duration-500">sync</span>
+<span>Sync G-Cal / O365</span>
+</button>
+</div>
+</div>
+<!-- 4 High-Density Telemetry KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md pt-space-lg mt-space-lg">
+<!-- KPI 1 -->
+<div class="p-space-md rounded-xl bg-surface-container-low/80 backdrop-blur-md flex flex-col justify-between hover:bg-surface-container-high/70 transition-colors group">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Inhalation Reduction</span>
+<span class="material-symbols-outlined text-primary text-xl group-hover:scale-110 transition-transform">air</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-num text-telemetry-num text-primary tracking-tight font-extrabold">-68.4%</span>
+<span class="font-body-sm text-body-sm text-secondary font-medium">vs unmitigated</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Saved intake</span>
+<span class="text-on-surface font-semibold tabular-nums">~142.8 µg PM2.5 total</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-low/80 backdrop-blur-md flex flex-col justify-between hover:bg-surface-container-high/70 transition-colors group">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Optimal Clean Window</span>
+<span class="material-symbols-outlined text-primary text-xl group-hover:scale-110 transition-transform">wb_twilight</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-num text-telemetry-num text-on-surface tracking-tight font-extrabold">16:15 – 18:30</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>AQI 58–64 • Dispersal</span>
+<span class="text-primary font-semibold">Post-Inversion Peak</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="p-space-md rounded-xl bg-surface-container-low/80 backdrop-blur-md flex flex-col justify-between hover:bg-surface-container-high/70 transition-colors group">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Restricted Zones</span>
+<span class="material-symbols-outlined text-error text-xl group-hover:scale-110 transition-transform">warning</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-num text-telemetry-num text-error tracking-tight font-extrabold">2 Blocks</span>
+<span class="font-body-sm text-body-sm text-error/90 font-medium">High Hazard</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>08:00–10:30 &amp; 20:00–22:00</span>
+<span class="text-on-error-container bg-error-container/40 px-1.5 py-0.5 rounded font-semibold text-[10px]">Stagnation</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="p-space-md rounded-xl bg-surface-container-low/80 backdrop-blur-md flex flex-col justify-between hover:bg-surface-container-high/70 transition-colors group">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Health Adaptive Index</span>
+<span class="material-symbols-outlined text-primary text-xl group-hover:scale-110 transition-transform">shield</span>
+</div>
+<div class="my-space-xs flex items-baseline gap-2">
+<span class="font-telemetry-num text-telemetry-num text-on-surface tracking-tight font-extrabold">96<span class="text-secondary text-2xl font-normal">/100</span></span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container/40 text-primary font-label-sm text-label-sm">Protected</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm text-outline">
+<span>Current schedule tier</span>
+<span class="text-primary font-semibold">Zero Acute Risk</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 24-HOUR INTERACTIVE DIURNAL TIMELINE & ATMOSPHERIC EXPOSURE CANVAS -->
+<section class="w-full rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-lg shadow-xl flex flex-col gap-space-md relative overflow-hidden">
+<!-- Timeline Header & Curve Legend -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl">timeline</span>
+<h2 class="font-headline-md text-headline-md font-bold text-on-surface">
+            Diurnal Exposure Trajectory &amp; Routine Shifting
+          </h2>
+</div>
+<p class="font-body-sm text-body-sm text-outline">
+          Synthetic overlay of ambient particulate crests (PM2.5 / O3) against active household itinerary with automated clean window migration.
+        </p>
+</div>
+<!-- Legend pills -->
+<div class="flex items-center flex-wrap gap-space-sm text-body-sm">
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Thermal Inversion Danger (AQI 140–168)</span>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Moderate Ozone Plateau (AQI 85–110)</span>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Optimal Clean Window (AQI 55–65)</span>
+</div>
+</div>
+</div>
+<!-- Interactive Graphic Vector Canvas -->
+<div class="relative w-full rounded-xl bg-surface-container-lowest/80 p-space-md overflow-x-auto">
+<div class="min-w-[860px] h-72 relative flex flex-col justify-between">
+<!-- Y-Axis AQI Reference Labels -->
+<div class="absolute left-0 top-0 bottom-6 w-12 flex flex-col justify-between text-right pr-2 font-label-sm text-label-sm text-outline select-none pointer-events-none">
+<span>AQI 180</span>
+<span>AQI 140</span>
+<span>AQI 100</span>
+<span>AQI 60</span>
+<span>AQI 20</span>
+</div>
+<!-- Atmospheric Inversion / Danger Zone Highlight Regions -->
+<div class="absolute left-14 right-2 top-0 bottom-6 pointer-events-none flex">
+<!-- Morning Smog Danger (08:00 - 11:00 approx 25% to 40% width) -->
+<div class="absolute left-[28%] w-[18%] top-0 bottom-0 bg-error-container/15 rounded-lg flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-error/80 uppercase font-semibold rotate-90 sm:rotate-0 tracking-wider">Morning Inversion Cap</span>
+</div>
+<!-- Afternoon Clean Window (16:15 - 18:30 approx 65% to 78% width) -->
+<div class="absolute left-[65%] w-[12%] top-0 bottom-0 bg-primary-container/20 rounded-lg flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold rotate-90 sm:rotate-0 tracking-wider">Safe Aero Window</span>
+</div>
+<!-- Night Inversion (20:00 - 23:00 approx 82% to 96% width) -->
+<div class="absolute left-[82%] w-[14%] top-0 bottom-0 bg-error-container/10 rounded-lg flex items-center justify-center">
+<span class="font-label-sm text-label-sm text-error/60 uppercase font-semibold rotate-90 sm:rotate-0 tracking-wider">Night Stagnation</span>
+</div>
+</div>
+<!-- SVG Curve Visualization: Atmospheric AQI Vector Path & Activity Marker Points -->
+<div class="absolute left-14 right-2 top-2 bottom-6">
+<svg class="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 1000 220">
+<defs><linearGradient id="curveGradient" x1="0%" x2="100%" y1="0%" y2="0%"><stop offset="0%" stop-color="#7B919C" stop-opacity="0.7"></stop><stop offset="25%" stop-color="#FF5449" stop-opacity="0.9"></stop><stop offset="42%" stop-color="#FF5449" stop-opacity="0.9"></stop><stop offset="55%" stop-color="#989DAA" stop-opacity="0.7"></stop><stop offset="68%" stop-color="#57707A" stop-opacity="1"></stop><stop offset="78%" stop-color="#7B919C" stop-opacity="0.7"></stop><stop offset="90%" stop-color="#FF5449" stop-opacity="0.8"></stop><stop offset="100%" stop-color="#57707A" stop-opacity="0.6"></stop></linearGradient><linearGradient id="areaFill" x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stop-color="#57707A" stop-opacity="0.28"></stop><stop offset="100%" stop-color="#0B0F1A" stop-opacity="0.0"></stop></linearGradient></defs>
+<!-- Grid horizontal lines -->
+<line class="text-surface-container-highest" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="1000" y1="20" y2="20"></line>
+<line class="text-surface-container-highest" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="1000" y1="70" y2="70"></line>
+<line class="text-surface-container-highest" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="1000" y1="120" y2="120"></line>
+<line class="text-surface-container-highest" stroke="currentColor" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="1000" y1="170" y2="170"></line>
+<!-- Area under curve -->
+<path d="M 0,140 Q 150,130 250,90 T 360,35 T 480,95 T 600,120 T 700,175 T 780,165 T 880,45 T 1000,110 L 1000,220 L 0,220 Z" fill="url(#areaFill)"></path>
+<!-- Main Dynamic Atmospheric Exposure Curve -->
+<path d="M 0,140 Q 150,130 250,90 T 360,35 T 480,95 T 600,120 T 700,175 T 780,165 T 880,45 T 1000,110" fill="none" stroke="url(#curveGradient)" stroke-linecap="round" stroke-width="3.5"></path>
+<!-- AI Rescheduled Connector Arrow 1 (07:00 Run Moved to 16:45 Clean Window) -->
+<path class="opacity-80" d="M 270,75 C 380,-30 600,20 710,165" fill="none" stroke="#7B919C" stroke-dasharray="4 4" stroke-width="1.8"></path>
+<circle class="fill-error stroke-surface" cx="270" cy="75" r="5" stroke-width="2"></circle>
+<circle class="fill-primary stroke-surface-container-highest" cx="710" cy="170" r="6" stroke-width="2"></circle>
+<!-- Marker 2: Metro Transit Shift 08:15 -->
+<circle class="fill-secondary stroke-surface" cx="330" cy="40" r="5" stroke-width="2"></circle>
+<!-- Marker 3: Leo Recess Shift 10:15 -->
+<circle class="fill-error stroke-surface" cx="420" cy="65" r="5" stroke-width="2"></circle>
+<!-- Marker 4: Botanical Reserve 16:30 -->
+<circle class="fill-primary stroke-surface-container-highest" cx="680" cy="172" r="6" stroke-width="2"></circle>
+<!-- Current Real-Time Indicator Line (e.g. 14:15 = 59% progress) -->
+<line stroke="#7B919C" stroke-width="1.5" x1="590" x2="590" y1="0" y2="220"></line>
+<circle class="fill-primary-container stroke-primary" cx="590" cy="115" r="6" stroke-width="2"></circle>
+</svg>
+<!-- Current Time Badge -->
+<div class="absolute left-[58%] -top-3 transform -translate-x-1/2 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm shadow-md whitespace-nowrap">
+            Now 14:15 • AQI 92
+          </div>
+<!-- Shift Annotation Badge (Original 07:00 -> 16:45) -->
+<div class="absolute left-[24%] top-6 px-2 py-1 rounded-md bg-surface-container-high/90 text-on-surface font-label-sm text-label-sm shadow-lg pointer-events-none">
+<span class="text-error font-semibold line-through">07:00 Run</span> <span class="text-primary font-bold">↳ Moved to 16:45</span>
+</div>
+<div class="absolute left-[64%] bottom-1 px-2.5 py-1 rounded-md bg-primary-container/80 text-on-primary-container font-label-sm text-label-sm shadow-lg pointer-events-none">
+<span class="font-bold">★ Peak Dispersal (AQI 58)</span>
+</div>
+</div>
+<!-- X-Axis Timeline Hourly Increments -->
+<div class="w-full flex justify-between pl-14 pr-2 pt-2 font-label-sm text-label-sm text-outline border-t border-surface-container-highest select-none">
+<span>00:00</span>
+<span>03:00</span>
+<span>06:00</span>
+<span class="text-error font-bold">08:00</span>
+<span>10:00</span>
+<span>12:00</span>
+<span>14:00</span>
+<span class="text-primary font-bold">16:30</span>
+<span>19:00</span>
+<span class="text-error font-bold">21:00</span>
+<span>23:59</span>
+</div>
+</div>
+</div>
+</section>
+<!-- MAIN 2-COLUMN SPLIT: CHRONOLOGICAL ROUTINE MATRIX (LEFT 8 COL) & COPILOT DOCK (RIGHT 4 COL) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- LEFT COLUMN: CHRONOLOGICAL ROUTINE BLOCKS -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- MORNING MATRIX (06:30 - 12:00) -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="p-1 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-lg">wb_sunny</span>
+</span>
+<span class="font-title-md text-title-md font-bold text-on-surface uppercase tracking-wider">Morning Matrix</span>
+<span class="font-label-sm text-label-sm text-outline">(06:30 – 12:00)</span>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-error-container/30 text-error font-semibold">
+            Inversion Shield Active
+          </span>
+</div>
+<!-- Routine Card 1: Rescheduled Morning Aerobics -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-surface-container-high text-center shrink-0">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Time</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">07:15</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-container text-on-primary-container font-semibold">
+                  AI-Rescheduled
+                </span>
+<span class="font-label-sm text-label-sm text-error line-through">
+                  07:00 Metro Park Run
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Elena</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                Morning Aerobic Routine: Transferred to Indoor Home Gym
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Ambient ground inversion created acute smog layer (AQI 142). Activated indoor molecular scrubber to Level 3. Replaced 5km road run with indoor smart trainer session.
+              </p>
+<div class="flex items-center gap-space-md pt-1 flex-wrap font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">health_and_safety</span>
+                  Avoided 48 µg/m³ acute lung deposition
+                </span>
+<span class="text-outline">Air Scrubber 01: Set 100% CADR</span>
+</div>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-surface-container-highest text-secondary font-label-sm text-label-sm">
+              Completed
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">07:15 – 08:00</span>
+</div>
+</div>
+<!-- Routine Card 2: Commute Optimization -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-surface-container-high text-center shrink-0">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Time</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">08:15</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold">
+                  Confirmed Path
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Mark (Transit)</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                Low-Exposure Commute: Metro Line 4 Subterranean Transit
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Avoided Highway 101 corridor (NO2 hot-spot, AQI 165). Metro line features station sealed positive-pressure air curtains.
+              </p>
+<div class="flex items-center gap-space-md pt-1 flex-wrap font-label-sm text-label-sm">
+<span class="text-secondary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">trending_down</span>
+                  Exposure delta: -76% PM2.5
+                </span>
+<span class="text-outline">Carbon Offset: 0.12 kg CO2e</span>
+</div>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-surface-container-highest text-secondary font-label-sm text-label-sm">
+              Completed
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">08:15 – 08:48</span>
+</div>
+</div>
+<!-- Routine Card 3: Pediatric Guard School Advisory -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-error-container/30 text-error text-center shrink-0">
+<span class="material-symbols-outlined text-2xl">medical_services</span>
+<span class="font-label-sm text-label-sm font-bold">10:15</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-error-container text-on-error-container font-semibold">
+                  Pediatric Asthma Guard
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Leo (St. Jude Elementary)</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                School Recess Advisory: Indoor Physical Ed Protocol Dispatched
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Auto-generated clinical nurse notification transmitted to school health officer. Outdoor playground restricted due to ground micro-particulate stagnation during recess period.
+              </p>
+<div class="flex items-center gap-space-md pt-1 flex-wrap font-label-sm text-label-sm">
+<span class="text-error font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">verified</span>
+                  Acknowledged by School Nurse Collins (09:42)
+                </span>
+<span class="text-outline">Bronchial Spasm Risk: Mitigated to 0.02</span>
+</div>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-surface-container-highest text-secondary font-label-sm text-label-sm">
+              Completed
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">10:15 – 11:00</span>
+</div>
+</div>
+</div>
+<!-- AFTERNOON MATRIX (12:00 - 17:30) -->
+<div class="flex flex-col gap-space-sm pt-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="p-1 rounded-lg bg-surface-container-high text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-lg">light_mode</span>
+</span>
+<span class="font-title-md text-title-md font-bold text-on-surface uppercase tracking-wider">Afternoon Matrix</span>
+<span class="font-label-sm text-label-sm text-outline">(12:00 – 17:30)</span>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-primary-container/30 text-primary font-semibold">
+            Clean Air Window Approaching
+          </span>
+</div>
+<!-- Routine Card 4: Enclosed Atrium Lunch -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-surface-container-high text-center shrink-0">
+<span class="font-label-sm text-label-sm text-outline uppercase font-semibold">Time</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">13:00</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant font-semibold">
+                  Location Re-Routed
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Elena</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                Lunch Break: Enclosed Atrium Dining (North Wing)
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Avoid outdoor courtyard seating due to early ozone photochemical build-up (68 ppb). Atrium features bio-wall vegetative filtration and particulate count &lt; 8 µg/m³.
+              </p>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-surface-container-highest text-secondary font-label-sm text-label-sm">
+              Completed
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">13:00 – 13:45</span>
+</div>
+</div>
+<!-- Routine Card 5: Building Pre-Ventilation Purge -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-secondary-container/40 text-secondary text-center shrink-0">
+<span class="material-symbols-outlined text-2xl">mode_fan</span>
+<span class="font-label-sm text-label-sm font-bold">15:30</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-container text-on-primary-container font-semibold">
+                  Automated IoT Action
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Smart Home Core</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                Pre-Ventilation Building Envelope Purge
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Automated preparation for the 16:15 outdoor clean window. Dual heat-recovery ventilators will ramp to 100% capacity to flush indoor CO2 accumulation ahead of family return.
+              </p>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-primary-container/30 text-primary font-label-sm text-label-sm">
+              Queued
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">15:30 – 16:00</span>
+</div>
+</div>
+<!-- Routine Card 6: OPTIMAL CLEAN-AIR WINDOW (HIGHLIGHTED) -->
+<div class="p-space-md rounded-xl bg-gradient-to-r from-primary-container/20 via-surface-container/90 to-surface-container/70 backdrop-blur-xl flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all shadow-lg group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-primary-container text-on-primary-container text-center shrink-0 shadow-md">
+<span class="material-symbols-outlined text-2xl">park</span>
+<span class="font-label-sm text-label-sm font-bold">16:30</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary text-on-primary font-bold shadow-sm">
+                  ★ Optimal Clean Air Window
+                </span>
+<span class="text-primary font-label-sm text-label-sm font-semibold">• Whole Household</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">
+                Botanical Reserve Walk &amp; Family Outdoor Play
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface">
+                Post-inversion atmospheric mixing layer at maximum height (1,450m). Clean westerly marine breeze reduces urban AQI to 58. Safe aerobic threshold thoroughly verified for Leo.
+              </p>
+<div class="flex items-center gap-space-md pt-1 flex-wrap font-label-sm text-label-sm">
+<span class="text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">nature_people</span>
+                  Atmospheric Dispersion: 8.4 / 10
+                </span>
+<span class="text-secondary font-medium">Recommended Duration: 75–90 min</span>
+</div>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-primary-container text-on-primary-container font-label-md text-label-md font-semibold shadow-md hover:bg-primary hover:text-on-primary transition-all" style="background-color: rgb(87, 112, 122); color: rgb(222, 220, 220);">
+              Start Activity
+            </button>
+<span class="text-primary font-label-sm text-label-sm tabular-nums font-semibold">16:30 – 18:00</span>
+</div>
+</div>
+</div>
+<!-- EVENING & NIGHT MATRIX (17:30 - 23:00) -->
+<div class="flex flex-col gap-space-sm pt-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="p-1 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-lg">bedtime</span>
+</span>
+<span class="font-title-md text-title-md font-bold text-on-surface uppercase tracking-wider">Evening &amp; Night Matrix</span>
+<span class="font-label-sm text-label-sm text-outline">(17:30 – 23:00)</span>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-surface-container-high text-outline font-semibold">
+            Inversion Resurge Warning
+          </span>
+</div>
+<!-- Routine Card 7: Building Envelope Seal -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-surface-container-high text-center shrink-0">
+<span class="material-symbols-outlined text-2xl text-secondary">lock</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">18:45</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-highest text-secondary font-semibold">
+                  Scheduled Auto-Lock
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Home Perimeter</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                Seal Building Envelope &amp; Window Latches
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Thermal inversion blanket descends back to 180m elevation. Windward facade dampers and motor-driven window seals engage automatically.
+              </p>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-surface-container-highest text-outline font-label-sm text-label-sm">
+              Upcoming
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">18:45 – 19:00</span>
+</div>
+</div>
+<!-- Routine Card 8: Dinner Cooking Ventilation -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-surface-container-high text-center shrink-0">
+<span class="material-symbols-outlined text-2xl text-primary">skillet</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">19:30</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-container text-on-primary-container font-semibold">
+                  Kitchen Protocol
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Elena &amp; Mark</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                Dinner Cooking Ventilation: Induction Priority
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Induction surface prioritized over high-heat sear. Range hood exhaust fan scheduled to run at Level 3 with a mandatory 15-minute post-simmer overrun cycle to capture aerosol lipids.
+              </p>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-surface-container-highest text-outline font-label-sm text-label-sm">
+              Upcoming
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">19:30 – 20:15</span>
+</div>
+</div>
+<!-- Routine Card 9: Pediatric Sleep Sanctuary -->
+<div class="p-space-md rounded-xl bg-surface-container/70 backdrop-blur-md flex flex-col sm:flex-row items-start justify-between gap-space-md transition-all hover:bg-surface-container-high/80 group">
+<div class="flex items-start gap-space-md">
+<div class="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-primary-container/20 text-primary text-center shrink-0">
+<span class="material-symbols-outlined text-2xl">bed</span>
+<span class="font-label-sm text-label-sm font-bold">21:30</span>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="px-2 py-0.5 rounded font-label-sm text-label-sm bg-secondary-container text-on-secondary-container font-semibold">
+                  Sleep Protocol
+                </span>
+<span class="text-outline font-label-sm text-label-sm">• Leo's Bedroom Sanctuary</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">
+                Pediatric Sleep Sanctuary: Whisper-Silent HEPA Engaged
+              </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Target PM2.5 strictly &lt; 4 µg/m³. Zero-ozone electro-filtration mode, ambient acoustic footprint 20 dB, relative humidity locked at 48% to prevent nighttime airway reactivity.
+              </p>
+</div>
+</div>
+<div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto shrink-0 gap-2">
+<span class="px-2 py-1 rounded-full bg-surface-container-highest text-outline font-label-sm text-label-sm">
+              Standby
+            </span>
+<span class="text-outline font-label-sm text-label-sm tabular-nums">21:30 – 06:30</span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: AUTONOMOUS COPILOT, MITIGATION LEDGER, & CONTINGENCY DECK -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- 1. AUTONOMOUS CALENDAR COPILOT -->
+<div class="p-space-lg rounded-2xl bg-surface-container/80 backdrop-blur-xl shadow-xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">auto_fix_high</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Autonomous Copilot</h3>
+</div>
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Continuously evaluates your digital calendar against 48-hour atmospheric hazard forecasts.
+        </p>
+<!-- Sync Connectivity Badges -->
+<div class="flex flex-col gap-2 p-space-sm rounded-xl bg-surface-container-low/70">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="flex items-center gap-2 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+              Google Calendar (elena.vance@climateres.org)
+            </span>
+<span class="text-primary font-semibold">Linked</span>
+</div>
+<div class="flex items-center justify-between font-label-sm text-label-sm pt-1 border-t border-surface-container-highest">
+<span class="flex items-center gap-2 text-outline">
+<span class="w-2 h-2 rounded-full bg-outline"></span>
+              Microsoft 365 (Mark's Enterprise)
+            </span>
+<span class="text-outline">Syncing</span>
+</div>
+</div>
+<!-- 1-Click Auto Reschedule Button -->
+<button class="relative overflow-hidden w-full py-3.5 px-4 rounded-xl bg-primary-container text-on-primary-container font-headline-sm text-headline-sm font-bold flex items-center justify-center gap-2 shadow-lg hover:shadow-primary-container/50 transition-all active:scale-[0.98]" id="reschedule-btn" onclick="executeAutoReschedule()" style="background-color: rgb(87, 112, 122); color: rgb(222, 220, 220); border: 1px solid rgb(123, 145, 156);">
+<span class="material-symbols-outlined text-xl">bolt</span>
+<span>1-Click Auto-Reschedule</span>
+</button>
+<!-- Conflict Warning Cards with Micro Toggles -->
+<div class="flex flex-col gap-space-sm pt-2">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Detected Critical Clashes (2)</span>
+<!-- Conflict 1 -->
+<div class="p-space-sm rounded-xl bg-error-container/20 flex flex-col gap-2">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-error font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">report_problem</span>
+                  Tomorrow 08:30 Running Group
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Severe Inversion Peak: AQI 155 forecasted</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-error-container/30">
+<span class="font-label-sm text-label-sm text-primary">Shift to 17:00</span>
+<button class="px-2.5 py-1 rounded-md bg-primary-container text-on-primary-container font-label-sm text-label-sm font-semibold hover:bg-primary hover:text-on-primary transition-all" onclick="acceptConflict('1')">
+                Accept Shift
+              </button>
+</div>
+</div>
+<!-- Conflict 2 -->
+<div class="p-space-sm rounded-xl bg-surface-container-high/80 flex flex-col gap-2">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm text-secondary">info</span>
+                  Patio Team Lunch @ 12:30
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tropospheric Ozone Crest: 72 ppb</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-surface-container-highest">
+<span class="font-label-sm text-label-sm text-secondary">Move Indoors</span>
+<button class="px-2.5 py-1 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold hover:bg-secondary hover:text-on-secondary transition-all" onclick="acceptConflict('2')">
+                Accept Shift
+              </button>
+</div>
+</div>
+</div>
+</div>
+<!-- 2. EXPOSURE MITIGATION LEDGER -->
+<div class="p-space-lg rounded-2xl bg-surface-container/80 backdrop-blur-xl shadow-xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-2xl">analytics</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Mitigation Ledger</h3>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Today</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Item 1: PM2.5 -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-medium">Fine Particulate (PM2.5)</span>
+<span class="text-primary font-bold tabular-nums">-142.8 µg saved</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full w-[74%] transition-all duration-1000"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline text-right">Equivalent to 4.2 fewer cigarettes inhaled</span>
+</div>
+<!-- Item 2: NO2 -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-medium">Nitrogen Dioxide (NO2)</span>
+<span class="text-secondary font-bold tabular-nums">-31.2 ppb spared</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-secondary h-full rounded-full w-[62%] transition-all duration-1000"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline text-right">Subterranean rail rerouting impact</span>
+</div>
+<!-- Item 3: Ultrafine micro-aerosols -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-md text-label-md">
+<span class="text-on-surface font-medium">Ultrafine UFP Deposition</span>
+<span class="text-primary-fixed font-bold tabular-nums">-84.6% exposure</span>
+</div>
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-primary-fixed-dim h-full rounded-full w-[84%] transition-all duration-1000"></div>
+</div>
+<span class="font-label-sm text-label-sm text-outline text-right">Positive home pressure protection</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex items-center justify-between mt-2">
+<span class="font-label-sm text-label-sm text-outline">Household Respiratory Shield Status</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Optimal Safety</span>
+</div>
+</div>
+<!-- 3. AIR QUALITY CONTINGENCY SCENARIOS -->
+<div class="p-space-lg rounded-2xl bg-surface-container/80 backdrop-blur-xl shadow-xl flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">tune</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Dynamic Scenarios</h3>
+</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase font-semibold">Simulate</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Simulate rapid atmospheric changes to test schedule resilience before environmental triggers fire.
+        </p>
+<div class="flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Hypothetical Atmospheric Shift</label>
+<div class="relative">
+<select class="w-full p-2.5 rounded-xl bg-surface-container-high text-on-surface font-body-sm text-body-sm appearance-none outline-none focus:ring-2 focus:ring-primary cursor-pointer pr-10" id="scenario-selector" onchange="runScenarioSimulation()">
+<option value="baseline">Baseline Forecast (Current Diurnal Curve)</option>
+<option value="early-lift">Early Inversion Clearance (Wind speed +14 km/h)</option>
+<option value="wildfire">Regional Wildfire Plume Advection (+120 µg/m³)</option>
+<option value="ozone-spike">Late Afternoon Heatwave (Ozone Crest 110 ppb)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-2.5 text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1 transition-all" id="scenario-feedback">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Simulation Feedback:</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Stable</span>
+</div>
+<p class="font-body-sm text-body-sm text-outline">
+            All 9 household tasks currently fit within physiological safety buffers.
+          </p>
+</div>
+<button class="w-full py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright text-secondary font-label-md text-label-md transition-all flex items-center justify-center gap-2" onclick="runScenarioSimulation()">
+<span class="material-symbols-outlined text-lg">science</span>
+<span>Compute Stress Test</span>
+</button>
+</div>
+</div>
+</div>
+<!-- INTERACTIVE CLIENT-SIDE SCRIPT FOR PROFILE SELECTION & COPILOT SIMULATION -->
+<script>
+    function selectProfile(profileId) {
+      const buttons = document.querySelectorAll('.profile-btn');
+      buttons.forEach(btn => {
+        btn.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+        btn.classList.add('text-outline');
+      });
+      const selected = document.getElementById('profile-' + profileId);
+      if (selected) {
+        selected.classList.remove('text-outline');
+        selected.classList.add('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+      }
+    }
+
+    function triggerCalendarSync() {
+      const btn = event.currentTarget;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = `<span class="material-symbols-outlined text-lg text-primary animate-spin">sync</span><span>Syncing Telemetry...</span>`;
+      setTimeout(() => {
+        btn.innerHTML = `<span class="material-symbols-outlined text-lg text-primary">check_circle</span><span>Calendars Synced</span>`;
+        setTimeout(() => {
+          btn.innerHTML = originalText;
+        }, 2200);
+      }, 1000);
+    }
+
+    function executeAutoReschedule() {
+      const btn = document.getElementById('reschedule-btn');
+      btn.innerHTML = `<span class="material-symbols-outlined text-xl animate-spin">refresh</span><span>Optimizing Schedule Matrices...</span>`;
+      setTimeout(() => {
+        btn.innerHTML = `<span class="material-symbols-outlined text-xl">done_all</span><span>9 Routines Optimized &amp; Pushed</span>`;
+        setTimeout(() => {
+          btn.innerHTML = `<span class="material-symbols-outlined text-xl">bolt</span><span>1-Click Auto-Reschedule</span>`;
+        }, 2500);
+      }, 1200);
+    }
+
+    function acceptConflict(id) {
+      const eventTarget = event.currentTarget;
+      const card = eventTarget.closest('.p-space-sm');
+      card.style.opacity = '0.4';
+      card.style.pointerEvents = 'none';
+      eventTarget.textContent = 'Scheduled';
+    }
+
+    function runScenarioSimulation() {
+      const select = document.getElementById('scenario-selector');
+      const feedback = document.getElementById('scenario-feedback');
+      const val = select.value;
+
+      if (val === 'early-lift') {
+        feedback.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-label-sm text-label-sm text-on-surface font-semibold">Simulation Feedback:</span>
+            <span class="font-label-sm text-label-sm text-primary font-bold">Window Expands +90m</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-outline">
+            Clean window shifts early to 14:45. Recommended: Advance Botanical Walk by 1 hour.
+          </p>
+        `;
+      } else if (val === 'wildfire') {
+        feedback.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-label-sm text-label-sm text-error font-semibold">Alert Trigger:</span>
+            <span class="font-label-sm text-label-sm text-error font-bold">All Outdoor Activities Void</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Critical plume advection cancels 16:30 Botanical window. Switch home HVAC to complete internal recirculation.
+          </p>
+        `;
+      } else if (val === 'ozone-spike') {
+        feedback.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-label-sm text-label-sm text-secondary font-semibold">Simulation Feedback:</span>
+            <span class="font-label-sm text-label-sm text-secondary font-bold">Ozone Crest Elevated</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-outline">
+            Restrict high-intensity cardiovascular exercises between 13:00 and 17:30.
+          </p>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-label-sm text-label-sm text-on-surface font-semibold">Simulation Feedback:</span>
+            <span class="font-label-sm text-label-sm text-primary font-bold">Stable</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-outline">
+            All 9 household tasks currently fit within physiological safety buffers.
+          </p>
+        `;
+      }
+    }
+  </script>
+</div></main></div>
+
+<span id="PING_CONTENT_PUSH_NOTIFICATION" style="display: none;"></span></body></html>

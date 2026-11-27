@@ -1,0 +1,32 @@
+/* Responsive Breakpoints */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 0px;
+  }
+  #app-sidebar {
+    transform: translateX(-100%);
+    width: 18rem;
+  }
+  #app-sidebar.open {
+    transform: translateX(0);
+  }
+  #app-header {
+    left: 0;
+    padding: 0 1.25rem;
+  }
+  #app-main {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --header-height: 4.5rem;
+  }
+  #app-header {
+    height: var(--header-height);
+  }
+  #app-main {
+    margin-top: var(--header-height);
+  }
+}
