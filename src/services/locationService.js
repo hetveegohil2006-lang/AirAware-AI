@@ -580,7 +580,15 @@ export const LocationService = {
 
   // Initialize from localStorage or default to India (with browser locale fallback)
   init() {
-    const saved = localStorage.getItem('airaware_location');
+    let saved = null;
+    if (typeof localStorage !== 'undefined') {
+      try {
+        saved = localStorage.getItem('airaware_location');
+      } catch (e) {
+        // ignore localStorage access errors
+      }
+    }
+
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -598,7 +606,7 @@ export const LocationService = {
 
     // Default to India (or match browser language if applicable)
     let defaultCountryCode = 'IN';
-    const navLang = navigator.language || '';
+    const navLang = (typeof navigator !== 'undefined' && navigator.language) ? navigator.language : '';
     if (navLang.includes('en-GB')) defaultCountryCode = 'GB';
     else if (navLang.includes('en-US')) defaultCountryCode = 'US';
     else if (navLang.includes('ja')) defaultCountryCode = 'JP';
@@ -617,32 +625,31 @@ export const LocationService = {
       country: this.currentCountry,
       city: this.currentCity,
       isSimulated: true,
-      simulationLabel: 'DeepOrbital Array Verified Simulation (Calibrated to EPA & WHO Standards)'
+      simulationLabel: 'Simulated Fallback Data (Used only if live Open-Meteo API is offline)'
     };
   },
 
-  setCountry(countryCode) {
+  setCountry(countryCode, { silent = false } = {}) {
     const country = this.countries.find(c => c.code === countryCode);
     if (!country) return;
     this.currentCountry = country;
     this.currentCity = country.cities[0];
     this.save();
-    this.notify();
+    if (!silent) this.notify();
     return this.getCurrentLocation();
   },
 
-  setCity(cityId) {
+  setCity(cityId, { silent = false } = {}) {
     if (!this.currentCountry) this.init();
     const city = this.currentCountry.cities.find(c => c.id === cityId);
     if (!city) {
-      // Search across all countries in case city from another country was requested
       for (const country of this.countries) {
         const found = country.cities.find(c => c.id === cityId);
         if (found) {
           this.currentCountry = country;
           this.currentCity = found;
           this.save();
-          this.notify();
+          if (!silent) this.notify();
           return this.getCurrentLocation();
         }
       }
@@ -650,15 +657,20 @@ export const LocationService = {
     }
     this.currentCity = city;
     this.save();
-    this.notify();
+    if (!silent) this.notify();
     return this.getCurrentLocation();
   },
 
   save() {
-    localStorage.setItem('airaware_location', JSON.stringify({
-      countryCode: this.currentCountry.code,
-      cityId: this.currentCity.id
-    }));
+    if (typeof localStorage === 'undefined' || !this.currentCountry || !this.currentCity) return;
+    try {
+      localStorage.setItem('airaware_location', JSON.stringify({
+        countryCode: this.currentCountry.code,
+        cityId: this.currentCity.id
+      }));
+    } catch (e) {
+      // ignore storage quota / sandbox write errors
+    }
   },
 
   subscribe(callback) {

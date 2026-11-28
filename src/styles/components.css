@@ -1,12 +1,11 @@
 /* Component Styling */
-/* Navigation link states */
 .nav-link {
   display: flex;
   align-items: center;
   gap: 0.875rem;
   padding: 0.65rem 1rem;
   border-radius: 0.75rem;
-  color: var(--color-on-surface-variant);
+  color: var(--on-surface-variant);
   font-weight: 500;
   text-decoration: none;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -15,68 +14,39 @@
 }
 
 .nav-link:hover {
-  background: rgba(87, 112, 122, 0.12);
-  color: #ffffff;
-  border-left-color: rgba(123, 145, 156, 0.5);
+  background: rgba(80, 70, 229, 0.1);
+  color: var(--on-surface);
+  border-left-color: var(--primary);
   transform: translateX(2px);
 }
 
 .nav-link.active {
-  background: linear-gradient(90deg, rgba(87, 112, 122, 0.28) 0%, rgba(87, 112, 122, 0.08) 100%);
-  border-left: 3px solid rgb(123, 145, 156);
-  box-shadow: rgba(87, 112, 122, 0.35) 0px 0px 16px -2px, rgba(123, 145, 156, 0.15) 0px 0px 12px inset;
-  color: #ffffff;
+  background: linear-gradient(90deg, rgba(80, 70, 229, 0.22) 0%, rgba(80, 70, 229, 0.06) 100%);
+  border-left: 3px solid var(--primary);
+  color: var(--on-surface);
+  font-weight: 600;
 }
+
+html.light .nav-link.active {
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.14) 0%, rgba(79, 70, 229, 0.04) 100%);
+  color: var(--primary);
+}
+
 .nav-link.active .nav-icon {
-  color: #B0CBD6 !important;
+  color: var(--primary) !important;
   font-variation-settings: 'FILL' 1;
 }
 
-/* Glass Card */
-.glass-panel {
-  background: rgba(27, 31, 43, 0.75);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(145, 143, 161, 0.14);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-  border-radius: 1rem;
-}
-
-html.light .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
-}
-
-/* Atmospheric Gauge Ring */
-.gauge-ring {
-  transform: rotate(-90deg);
-  transform-origin: 50% 50%;
-}
-
-/* Interactive Tabs */
-.tab-pill {
-  padding: 0.5rem 1rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  background: transparent;
-  color: var(--color-outline);
-  border: 1px solid transparent;
-}
-.tab-pill:hover {
-  color: var(--color-on-surface);
-  background: rgba(255, 255, 255, 0.05);
-}
-.tab-pill.active {
-  background: var(--color-primary-container);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 16px var(--color-primary-glow);
-}
+/* Typography helpers matching Stitch tokens */
+.text-headline-lg { font-size: 1.75rem; line-height: 2.25rem; font-weight: 700; font-family: var(--font-display); }
+.text-headline-md { font-size: 1.35rem; line-height: 1.85rem; font-weight: 600; font-family: var(--font-display); }
+.text-headline-sm { font-size: 1.15rem; line-height: 1.65rem; font-weight: 600; font-family: var(--font-display); }
+.text-telemetry-num { font-size: 2.25rem; line-height: 2.5rem; font-weight: 800; font-family: var(--font-display); }
+.text-title-md { font-size: 0.95rem; line-height: 1.4rem; font-weight: 600; }
+.text-body-md { font-size: 0.875rem; line-height: 1.4rem; }
+.text-body-sm { font-size: 0.78rem; line-height: 1.25rem; }
+.text-label-md { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+.text-label-sm { font-size: 0.68rem; line-height: 0.95rem; font-weight: 600; }
 
 /* Toast Notifications */
 #toast-container {
@@ -95,14 +65,14 @@ html.light .glass-panel {
   align-items: center;
   gap: 0.75rem;
   padding: 0.875rem 1.25rem;
-  background: rgba(27, 31, 43, 0.95);
+  background: var(--surface-card);
   border: 1px solid rgba(80, 70, 229, 0.4);
   backdrop-filter: blur(16px);
   border-radius: 0.75rem;
-  color: #ffffff;
+  color: var(--on-surface);
   font-size: 0.875rem;
   font-weight: 500;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px var(--color-primary-glow);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 20px var(--primary-glow);
   transform: translateY(20px);
   opacity: 0;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -118,7 +88,7 @@ html.light .glass-panel {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
   align-items: center;
   justify-content: center;
@@ -131,17 +101,69 @@ html.light .glass-panel {
   opacity: 1;
 }
 .modal-box {
-  background: #171b27;
-  border: 1px solid rgba(145, 143, 161, 0.2);
+  background: var(--surface-card);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-variant);
   border-radius: 1.25rem;
   width: 100%;
   max-width: 36rem;
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(80, 70, 229, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 30px var(--primary-glow);
   transform: scale(0.95);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 #modal-container.active .modal-box {
   transform: scale(1);
 }
+
+/* AirMap OpenStreetMap Styling & Dark Theme Tile Filter */
+.map-dark-tiles .leaflet-tile-pane {
+  filter: brightness(0.65) invert(1) contrast(2.8) hue-rotate(200deg) saturate(0.35) brightness(0.7);
+}
+
+.custom-aqi-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-container {
+  font-family: inherit;
+  background-color: #0b0f1a;
+}
+
+html.light .leaflet-container {
+  background-color: #f8fafc;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid var(--outline-variant) !important;
+  border-radius: 0.75rem !important;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--surface-card, #1e293b) !important;
+  color: var(--on-surface, #f8fafc) !important;
+  border-bottom: 1px solid var(--outline-variant) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--surface-container-highest, #334155) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.75) !important;
+  backdrop-filter: blur(8px);
+  color: #94a3b8 !important;
+  font-size: 10px !important;
+  border-radius: 0.5rem 0 0 0;
+  padding: 2px 8px !important;
+}
+
+.leaflet-control-attribution a {
+  color: #60a5fa !important;
+  text-decoration: none;
+}
+

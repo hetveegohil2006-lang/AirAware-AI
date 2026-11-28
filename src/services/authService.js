@@ -1,165 +1,142 @@
-// Authentication & Session Management Service (Architecture ready for Firebase/Supabase)
+// Authentication & Session Management Service (Backed by Express + SQLite + HTTP-Only JWT)
 import { LocationService } from './locationService.js';
 
-export const AuthService = {
-  // Initial default demo accounts
-  defaultAccounts: [
-    {
-      id: 'usr_001',
-      name: 'Dr. Aris Vance',
-      email: 'aris.vance@deeporbital.org',
-      password: 'Password123',
-      countryCode: 'IN',
-      cityId: 'in-mumbai',
-      createdAt: '2026-01-15'
-    },
-    {
-      id: 'usr_002',
-      name: 'Elena Vance',
-      email: 'elena.vance@airaware.ai',
-      password: 'Password123',
-      countryCode: 'GB',
-      cityId: 'gb-london',
-      createdAt: '2026-02-10'
-    }
-  ],
+let cachedUser = null;
+let sessionChecked = false;
 
-  getAccounts() {
-    const stored = localStorage.getItem('airaware_accounts');
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch (e) {
-        console.error('Error parsing accounts from localStorage', e);
+export const AuthService = {
+  async initSession() {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.user) {
+          cachedUser = data.user;
+          this.syncUserContext(data.user);
+        }
+      } else {
+        cachedUser = null;
       }
+    } catch (e) {
+      console.warn('Backend auth check failed:', e);
+      cachedUser = null;
     }
-    // Seed default accounts
-    localStorage.setItem('airaware_accounts', JSON.stringify(this.defaultAccounts));
-    return this.defaultAccounts;
+    sessionChecked = true;
+    return cachedUser;
+  },
+
+  syncUserContext(user) {
+    if (!user) return;
+    if (user.countryCode) LocationService.setCountry(user.countryCode, { silent: true });
+    if (user.cityId) LocationService.setCity(user.cityId, { silent: true });
+    const prefTheme = user.preferences?.theme;
+    if (prefTheme === 'light' || prefTheme === 'dark') {
+      localStorage.setItem('airaware_theme', prefTheme);
+      document.documentElement.classList.toggle('light', prefTheme === 'light');
+      document.documentElement.classList.toggle('dark', prefTheme === 'dark');
+    }
   },
 
   getCurrentUser() {
-    const session = localStorage.getItem('airaware_session');
-    if (!session) return null;
-    try {
-      return JSON.parse(session);
-    } catch (e) {
-      console.error('Error reading session', e);
-      return null;
-    }
+    return cachedUser;
+  },
+
+  setCurrentUser(user) {
+    cachedUser = user;
   },
 
   isAuthenticated() {
-    return this.getCurrentUser() !== null;
+    return cachedUser !== null;
+  },
+
+  isSessionChecked() {
+    return sessionChecked;
   },
 
   async login({ email, password, rememberMe = true }) {
-    // Simulated async network delay
-    await new Promise(r => setTimeout(r, 450));
-
-    const cleanEmail = email.trim().toLowerCase();
-    const accounts = this.getAccounts();
-
-    // Check against registered accounts
-    const found = accounts.find(a => a.email.toLowerCase() === cleanEmail);
-
-    if (!found) {
-      // In demo mode, if user enters any valid email with demo password 'Password123' or any password >= 6 chars, let them in or ask to sign up
-      return {
-        success: false,
-        error: 'No account registered with this email. Please check your credentials or click Sign Up to create an account.'
-      };
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password, rememberMe })
+      });
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        data = { error: `Backend responded with HTTP ${res.status}` };
+      }
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || `Sign in failed (HTTP ${res.status}).` };
+      }
+      cachedUser = data.user;
+      sessionChecked = true;
+      this.syncUserContext(data.user);
+      return { success: true, user: data.user };
+    } catch (err) {
+      console.error('Login network error:', err);
+      const isDevPort = typeof window !== 'undefined' && window.location?.port === '5173';
+      const hint = isDevPort
+        ? 'Please ensure the backend is running (`npm run dev` or `npm run server`).'
+        : 'Please check that the server is started with `npm start`.';
+      return { success: false, error: `Unable to reach backend authentication server. ${hint}` };
     }
-
-    if (found.password !== password) {
-      return {
-        success: false,
-        error: 'Incorrect password. (Demo password: Password123)'
-      };
-    }
-
-    // Set session
-    const sessionUser = {
-      id: found.id,
-      name: found.name,
-      email: found.email,
-      countryCode: found.countryCode,
-      cityId: found.cityId,
-      rememberMe
-    };
-
-    localStorage.setItem('airaware_session', JSON.stringify(sessionUser));
-    localStorage.setItem('airaware_user', JSON.stringify({ name: found.name, email: found.email }));
-
-    // Synchronize location context
-    if (found.countryCode) LocationService.setCountry(found.countryCode);
-    if (found.cityId) LocationService.setCity(found.cityId);
-
-    return { success: true, user: sessionUser };
   },
 
   async signUp({ name, email, password, countryCode, cityId }) {
-    await new Promise(r => setTimeout(r, 550));
-
-    const cleanEmail = email.trim().toLowerCase();
-    const accounts = this.getAccounts();
-
-    if (accounts.some(a => a.email.toLowerCase() === cleanEmail)) {
-      return {
-        success: false,
-        error: 'An account with this email address already exists. Please login instead.'
-      };
+    try {
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ name, email, password, countryCode, cityId })
+      });
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        data = { error: `Backend responded with HTTP ${res.status}` };
+      }
+      if (!res.ok || !data.success) {
+        return { success: false, error: data.error || `Account creation failed (HTTP ${res.status}).` };
+      }
+      cachedUser = data.user;
+      sessionChecked = true;
+      this.syncUserContext(data.user);
+      return { success: true, user: data.user };
+    } catch (err) {
+      console.error('Signup network error:', err);
+      const isDevPort = typeof window !== 'undefined' && window.location?.port === '5173';
+      const hint = isDevPort
+        ? 'Please ensure the backend is running (`npm run dev` or `npm run server`).'
+        : 'Please check that the server is started with `npm start`.';
+      return { success: false, error: `Unable to reach backend server during signup. ${hint}` };
     }
-
-    const newUser = {
-      id: 'usr_' + Date.now(),
-      name: name.trim(),
-      email: cleanEmail,
-      password: password,
-      countryCode: countryCode || 'IN',
-      cityId: cityId || 'in-mumbai',
-      createdAt: new Date().toISOString().split('T')[0]
-    };
-
-    accounts.push(newUser);
-    localStorage.setItem('airaware_accounts', JSON.stringify(accounts));
-
-    // Auto login after signup
-    const sessionUser = {
-      id: newUser.id,
-      name: newUser.name,
-      email: newUser.email,
-      countryCode: newUser.countryCode,
-      cityId: newUser.cityId,
-      rememberMe: true
-    };
-
-    localStorage.setItem('airaware_session', JSON.stringify(sessionUser));
-    localStorage.setItem('airaware_user', JSON.stringify({ name: newUser.name, email: newUser.email }));
-
-    // Synchronize location context
-    LocationService.setCountry(newUser.countryCode);
-    LocationService.setCity(newUser.cityId);
-
-    return { success: true, user: sessionUser };
   },
 
-  logout() {
+  async logout() {
+    cachedUser = null;
     localStorage.removeItem('airaware_session');
+    localStorage.removeItem('airaware_user');
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } catch (e) {
+      // Ignore network failure on logout
+    }
   },
 
   async forgotPassword(email) {
-    await new Promise(r => setTimeout(r, 350));
-    const cleanEmail = email.trim().toLowerCase();
-    const accounts = this.getAccounts();
-    const exists = accounts.some(a => a.email.toLowerCase() === cleanEmail);
-
-    return {
-      success: true,
-      exists,
-      message: exists 
-        ? `Demo simulation: In production, a secure password reset link would be dispatched to ${email}. For this demo, your password remains: Password123`
-        : `No registered account found for ${email}. You can create a new account in seconds.`
-    };
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      return data;
+    } catch (e) {
+      return { success: false, message: 'Password reset service unavailable.' };
+    }
   }
 };

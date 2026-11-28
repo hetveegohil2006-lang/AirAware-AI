@@ -1,44 +1,56 @@
-// Atmospheric Intelligence Dashboard Page (Location-Adaptive)
+// Atmospheric Intelligence Dashboard (Live Open-Meteo AQI + Transparent Fallback + Real Ledger Logging)
 import { AtmosphericService } from '../services/atmosphericService.js';
 import { LocationService } from '../services/locationService.js';
+import { ImpactService } from '../services/impactService.js';
 import { showToast } from '../utils/toast.js';
 import { showModal } from '../utils/modal.js';
+import { escapeHtml } from '../utils/sanitize.js';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
 
 let trajectoryChart = null;
+let chartMode = '24h';
 
 export function renderDashboard() {
   const station = AtmosphericService.activeStation;
   const { country, city } = LocationService.getCurrentLocation();
 
-  const aqiColor = city.aqi <= 50 ? 'text-emerald-400' : (city.aqi <= 100 ? 'text-amber-400' : 'text-rose-400');
-  const aqiBadgeBg = city.aqi <= 50 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : (city.aqi <= 100 ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border-rose-500/30');
+  const aqiColor = station.aqi <= 50 ? 'text-emerald-400' : (station.aqi <= 100 ? 'text-amber-400' : 'text-rose-400');
+  const aqiBadgeBg = station.aqi <= 50
+    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+    : (station.aqi <= 100 ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border-rose-500/30');
 
   return `
-    <div class="relative w-full flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-container/40 via-surface-container-lowest to-surface-container-lowest overflow-y-auto px-4 md:px-8 py-6">
+    <div class="relative w-full flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-container-high/30 via-surface-container-lowest to-surface-container-lowest overflow-y-auto px-4 md:px-8 py-6">
       
-      <!-- Top Alert Hero Banner adapted to City -->
-      <div class="mb-6 p-5 rounded-2xl bg-gradient-to-r from-surface-container-low via-surface-container to-surface-container-low border border-primary/20 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <!-- Top Alert Hero Banner -->
+      <div class="mb-6 p-5 rounded-2xl bg-surface-container/90 border border-primary/25 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="flex items-start gap-3.5">
-          <div class="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
+          <div class="p-2.5 rounded-xl bg-primary/15 text-primary shrink-0 mt-0.5">
             <span class="material-symbols-outlined text-2xl">satellite_alt</span>
           </div>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-lg">${country.flag}</span>
-              <span class="text-xs uppercase font-bold tracking-wider text-secondary">${country.name} • ${city.name} Atmospheric Vector</span>
+              <span class="text-xs uppercase font-bold tracking-wider text-secondary">${escapeHtml(country.name)} • ${escapeHtml(city.name)}</span>
+              <span id="dash-data-source-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${station.isLive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}">
+                ${station.isLive ? 'LIVE • Open-Meteo Copernicus CAMS' : 'SYNCING / DEMO FALLBACK'}
+              </span>
             </div>
-            <h2 class="font-headline-sm text-base md:text-lg font-bold text-white mt-0.5">
-              ${city.inversionRisk} detected across ${city.name}.
+            <h2 id="dash-hero-title" class="font-headline-sm text-base md:text-lg font-bold text-on-surface mt-1">
+              ${escapeHtml(station.microclimate.inversionRisk)} across ${escapeHtml(city.name)}.
             </h2>
             <p class="text-xs md:text-sm text-on-surface-variant mt-1 max-w-3xl leading-relaxed">
-              ${city.advisory} Recommended shift: Delay outdoor aerobic exposure or utilize filtered indoor sanctuary until 16:30.
+              ${escapeHtml(city.advisory)}
             </p>
           </div>
         </div>
         <div class="flex items-center gap-2 self-end md:self-auto shrink-0">
+          <button id="refresh-live-aqi-btn" class="px-3 py-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-medium hover:border-primary/40 border border-outline-variant/40 transition-all flex items-center gap-1" title="Refresh Live Data">
+            <span class="material-symbols-outlined text-sm">refresh</span>
+            <span>Refresh</span>
+          </button>
           <button id="view-plan-btn" class="px-4 py-2 rounded-xl bg-primary-container text-white text-xs font-semibold hover:brightness-110 shadow-lg shadow-indigo-500/20 transition-all flex items-center gap-1.5">
             <span class="material-symbols-outlined text-sm">calendar_month</span>
             <span>View Today's Plan</span>
@@ -48,25 +60,24 @@ export function renderDashboard() {
 
       <!-- Core Telemetry Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        
-        <!-- Live AQI Dial Card -->
-        <div class="p-5 rounded-2xl bg-surface-container/70 backdrop-blur-xl border border-outline-variant/30 shadow-xl flex flex-col justify-between">
+        <!-- Live AQI Card -->
+        <div class="p-5 rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-outline-variant/40 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-outline uppercase tracking-wider">Real-Time AQI Index</span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${aqiBadgeBg}">${city.status}</span>
+            <span class="text-xs font-semibold text-outline uppercase tracking-wider">US AQI Index</span>
+            <span id="dash-aqi-status" class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${aqiBadgeBg}">${escapeHtml(station.status)}</span>
           </div>
           <div class="flex items-baseline gap-3 my-4">
-            <span class="font-display-lg text-5xl font-extrabold ${aqiColor}">${city.aqi}</span>
+            <span id="dash-aqi-value" class="font-display-lg text-5xl font-extrabold ${aqiColor}">${station.aqi}</span>
             <span class="text-xs text-outline">US-EPA Scale</span>
           </div>
-          <div class="flex items-center justify-between text-xs text-outline pt-2 border-t border-outline-variant/20">
-            <span>WHO 24h Baseline: 15 µg</span>
-            <span class="text-primary font-medium">Optimal Window at 16:30</span>
+          <div class="flex items-center justify-between text-xs text-outline pt-2 border-t border-outline-variant/30">
+            <span>WHO 24h PM2.5 Target: 15 µg</span>
+            <span id="dash-data-tag" class="text-primary font-medium">${station.isLive ? 'Live CAMS' : 'Simulated'}</span>
           </div>
         </div>
 
-        <!-- PM2.5 & PM10 Card -->
-        <div class="p-5 rounded-2xl bg-surface-container/70 backdrop-blur-xl border border-outline-variant/30 shadow-xl flex flex-col justify-between">
+        <!-- Particulate Card -->
+        <div class="p-5 rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-outline-variant/40 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-outline uppercase tracking-wider">Particulate Density</span>
             <span class="material-symbols-outlined text-primary text-lg">grain</span>
@@ -74,76 +85,77 @@ export function renderDashboard() {
           <div class="grid grid-cols-2 gap-3 my-3">
             <div>
               <span class="text-[10px] text-outline uppercase font-semibold">PM2.5 Fine</span>
-              <div class="text-2xl font-bold text-white mt-0.5">${city.pm25} <span class="text-xs font-normal text-outline">µg/m³</span></div>
+              <div class="text-2xl font-bold text-on-surface mt-0.5"><span id="dash-pm25">${station.metrics.pm25}</span> <span class="text-xs font-normal text-outline">µg/m³</span></div>
             </div>
             <div>
               <span class="text-[10px] text-outline uppercase font-semibold">PM10 Coarse</span>
-              <div class="text-2xl font-bold text-white mt-0.5">${city.pm10} <span class="text-xs font-normal text-outline">µg/m³</span></div>
+              <div class="text-2xl font-bold text-on-surface mt-0.5"><span id="dash-pm10">${station.metrics.pm10}</span> <span class="text-xs font-normal text-outline">µg/m³</span></div>
             </div>
           </div>
-          <div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
-            <div class="bg-primary-container h-1.5 rounded-full" style="width: ${Math.min(100, (city.pm25 / 100) * 100)}%"></div>
+          <div class="flex items-center justify-between text-[11px] text-outline pt-2 border-t border-outline-variant/30">
+            <span>NO₂: <strong id="dash-no2" class="text-on-surface">${station.metrics.no2}</strong> µg/m³</span>
+            <span>O₃: <strong id="dash-o3" class="text-on-surface">${station.metrics.o3}</strong> µg/m³</span>
           </div>
         </div>
 
-        <!-- Microclimate Weather & Wind Vectors -->
-        <div class="p-5 rounded-2xl bg-surface-container/70 backdrop-blur-xl border border-outline-variant/30 shadow-xl flex flex-col justify-between">
+        <!-- Microclimate Card -->
+        <div class="p-5 rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-outline-variant/40 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-outline uppercase tracking-wider">Boundary Microclimate</span>
+            <span class="text-xs font-semibold text-outline uppercase tracking-wider">Atmospheric Weather</span>
             <span class="material-symbols-outlined text-secondary text-lg">air</span>
           </div>
           <div class="grid grid-cols-2 gap-3 my-3">
             <div>
               <span class="text-[10px] text-outline uppercase font-semibold">Temperature</span>
-              <div class="text-2xl font-bold text-white mt-0.5">${city.temp}</div>
+              <div id="dash-temp" class="text-2xl font-bold text-on-surface mt-0.5">${escapeHtml(station.microclimate.temp)}</div>
             </div>
             <div>
-              <span class="text-[10px] text-outline uppercase font-semibold">Wind Speed</span>
-              <div class="text-2xl font-bold text-white mt-0.5">${city.wind}</div>
+              <span class="text-[10px] text-outline uppercase font-semibold">Wind</span>
+              <div id="dash-wind" class="text-lg font-bold text-on-surface mt-1">${escapeHtml(station.microclimate.windSpeed)}</div>
             </div>
           </div>
-          <div class="flex items-center justify-between text-xs text-outline pt-2 border-t border-outline-variant/20">
-            <span>Humidity: ${city.humidity}</span>
-            <span>Pressure: ${city.pressure}</span>
+          <div class="flex items-center justify-between text-xs text-outline pt-2 border-t border-outline-variant/30">
+            <span>Humidity: <span id="dash-humidity">${escapeHtml(station.microclimate.humidity)}</span></span>
+            <span>Pressure: <span id="dash-pressure">${escapeHtml(station.microclimate.pressure)}</span></span>
           </div>
         </div>
 
-        <!-- Quick Atmospheric Protection Card -->
-        <div class="p-5 rounded-2xl bg-surface-container/70 backdrop-blur-xl border border-outline-variant/30 shadow-xl flex flex-col justify-between">
+        <!-- Quick Actions Card -->
+        <div class="p-5 rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-outline-variant/40 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-outline uppercase tracking-wider">Sanctuary Shield</span>
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-semibold text-outline uppercase tracking-wider">Protective Actions</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           </div>
           <div class="my-2">
-            <div class="text-sm font-bold text-white flex items-center gap-1.5">
+            <div class="text-sm font-bold text-on-surface flex items-center gap-1.5">
               <span class="material-symbols-outlined text-primary text-base">shield</span>
-              <span>Indoor HEPA Active</span>
+              <span>Mitigation Tracking</span>
             </div>
             <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
-              Living Room & Bedroom scrubbers cycling at 4.2 ACH.
+              Log protective shifts to track avoided CO₂ and particulate exposure in your ledger.
             </p>
           </div>
-          <button id="set-window-alert-btn" class="w-full py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-xs font-semibold text-primary border border-primary/20 transition-all flex items-center justify-center gap-1">
+          <button id="set-window-alert-btn" class="w-full py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-xs font-semibold text-primary border border-primary/25 transition-all flex items-center justify-center gap-1">
             <span class="material-symbols-outlined text-sm">notification_add</span>
-            <span>Set 16:30 Clean Window Alert</span>
+            <span>Set Clean-Air Window Alert</span>
           </button>
         </div>
       </div>
 
       <!-- 24-Hour Atmospheric Trajectory Chart Section -->
-      <div class="mb-6 p-5 rounded-2xl bg-surface-container/70 backdrop-blur-xl border border-outline-variant/30 shadow-xl">
+      <div class="mb-6 p-5 rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-outline-variant/40 shadow-lg">
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 class="font-headline-sm text-base md:text-lg font-bold text-white flex items-center gap-2">
+            <h3 class="font-headline-sm text-base md:text-lg font-bold text-on-surface flex items-center gap-2">
               <span class="material-symbols-outlined text-primary">timeline</span>
-              <span>24-Hour Atmospheric Trajectory & Inversion Cycle — ${city.name}</span>
+              <span>Hourly Atmospheric Trajectory — ${escapeHtml(city.name)}</span>
             </h3>
-            <p class="text-xs text-outline mt-0.5">Satellite predictive trajectory calibrated via DeepOrbital Array</p>
+            <p id="dash-chart-subtitle" class="text-xs text-outline mt-0.5">${escapeHtml(station.source)}</p>
           </div>
           <div class="flex items-center gap-2">
-            <button class="px-3 py-1 rounded-lg bg-primary-container text-white text-xs font-semibold">24H Curve</button>
-            <button id="log-mitigation-action-btn" class="px-3 py-1 rounded-lg bg-surface-container-high text-xs text-outline hover:text-white transition-colors flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">check_circle</span>
+            <button id="toggle-curve-range-btn" class="px-3 py-1 rounded-lg bg-primary-container text-white text-xs font-semibold">24H Curve</button>
+            <button id="log-mitigation-action-btn" class="px-3 py-1 rounded-lg bg-surface-container-high border border-outline-variant/40 text-xs text-on-surface hover:border-primary/40 transition-colors flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-primary">check_circle</span>
               <span>Log Action</span>
             </button>
           </div>
@@ -156,37 +168,36 @@ export function renderDashboard() {
 
       <!-- Atmospheric Action Vectors Grid -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        
-        <div class="p-5 rounded-2xl bg-surface-container/70 border border-outline-variant/30 shadow-lg">
+        <div class="p-5 rounded-2xl bg-surface-container/90 border border-outline-variant/40 shadow-md">
           <div class="flex items-center gap-2 text-primary text-xs font-bold uppercase mb-2">
             <span class="material-symbols-outlined text-sm">directions_subway</span>
             <span>Recommended Commute Corridor</span>
           </div>
-          <h4 class="text-sm font-bold text-white">${city.commuteClean}</h4>
+          <h4 class="text-sm font-bold text-on-surface">${escapeHtml(city.commuteClean)}</h4>
           <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
-            Avoids particulate exposure along ${city.commuteDirty} (saves ~72% PM2.5 inhalation).
+            Helps minimize roadside exposure compared to ${escapeHtml(city.commuteDirty)}.
           </p>
         </div>
 
-        <div class="p-5 rounded-2xl bg-surface-container/70 border border-outline-variant/30 shadow-lg">
+        <div class="p-5 rounded-2xl bg-surface-container/90 border border-outline-variant/40 shadow-md">
           <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase mb-2">
             <span class="material-symbols-outlined text-sm">park</span>
             <span>Outdoor Clean-Air Canopy</span>
           </div>
-          <h4 class="text-sm font-bold text-white">${city.recreationSpot}</h4>
+          <h4 class="text-sm font-bold text-on-surface">${escapeHtml(city.recreationSpot)}</h4>
           <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
-            Vegetative canopy air pocket exhibiting 40% lower fine particulate than street corridors.
+            Vegetative park corridors typically experience lower traffic exhaust accumulation.
           </p>
         </div>
 
-        <div class="p-5 rounded-2xl bg-surface-container/70 border border-outline-variant/30 shadow-lg">
+        <div class="p-5 rounded-2xl bg-surface-container/90 border border-outline-variant/40 shadow-md">
           <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase mb-2">
             <span class="material-symbols-outlined text-sm">home_and_garden</span>
-            <span>Building Envelope Status</span>
+            <span>Indoor Ventilation Advice</span>
           </div>
-          <h4 class="text-sm font-bold text-white">Pre-Ventilation Purge Ready</h4>
+          <h4 class="text-sm font-bold text-on-surface">Cross-Ventilate During Low AQI Windows</h4>
           <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
-            Window latches sealed. Automated 15-minute flush scheduled for ${city.name} dispersion window.
+            Monitor hourly dips in ${escapeHtml(city.name)} before opening windows for natural air exchange.
           </p>
         </div>
       </div>
@@ -194,21 +205,27 @@ export function renderDashboard() {
   `;
 }
 
-export function initDashboard() {
-  initTrajectoryChart();
+export async function initDashboard() {
+  initTrajectoryChart(AtmosphericService.activeStation.hourly);
 
   const planBtn = document.getElementById('view-plan-btn');
-  if (planBtn) {
-    planBtn.onclick = () => {
-      window.location.hash = '#daily-planner';
-    };
-  }
+  if (planBtn) planBtn.onclick = () => { window.location.hash = '#daily-planner'; };
 
   const alertBtn = document.getElementById('set-window-alert-btn');
   if (alertBtn) {
     alertBtn.onclick = () => {
       const { city } = LocationService.getCurrentLocation();
       showToast(`Clean-Air Window Alert scheduled for 16:30 in ${city.name}.`, 'success');
+    };
+  }
+
+  const rangeBtn = document.getElementById('toggle-curve-range-btn');
+  if (rangeBtn) {
+    rangeBtn.onclick = () => {
+      chartMode = chartMode === '24h' ? '12h' : '24h';
+      rangeBtn.innerText = chartMode === '24h' ? '24H Curve' : 'Next 12H';
+      const hourly = AtmosphericService.activeStation.hourly;
+      initTrajectoryChart(chartMode === '12h' ? hourly.slice(0, 12) : hourly);
     };
   }
 
@@ -220,59 +237,121 @@ export function initDashboard() {
         title: `Log Clean-Air Action in ${city.name}`,
         content: `
           <div class="flex flex-col gap-3">
-            <p>Record a clean-air protective choice to verify in your Atmospheric Mitigation Ledger.</p>
-            <label class="block text-xs font-semibold uppercase text-outline">Action Type</label>
-            <select id="action-type-select" class="w-full bg-surface-container-high border border-outline-variant/40 rounded-lg p-2.5 text-sm text-white">
-              <option value="commute">Shifted to ${city.commuteClean}</option>
+            <p>Record a clean-air protective choice into your persistent Mitigation Ledger.</p>
+            <label for="action-type-select" class="block text-xs font-semibold uppercase text-outline">Action Type</label>
+            <select id="action-type-select" class="w-full bg-surface-container-low border border-outline-variant/60 rounded-lg p-2.5 text-sm text-on-surface">
+              <option value="commute">Shifted to ${escapeHtml(city.commuteClean)}</option>
               <option value="indoor">Indoor Aerobic Workout Shift</option>
-              <option value="purge">Sanctuary Pre-Ventilation Purge</option>
+              <option value="purge">Afternoon Window Cross-Ventilation</option>
+              <option value="walk">Walk / Zero-Emission Errand</option>
             </select>
           </div>
         `,
-        confirmText: 'Verify & Log',
-        onConfirm: () => {
-          showToast('Action verified via sensor mesh and added to your ledger! (+150 pts)', 'success');
+        confirmText: 'Save to Ledger',
+        onConfirm: async () => {
+          const sel = document.getElementById('action-type-select');
+          const actionType = sel?.value || 'commute';
+          const actionTitle = sel?.options[sel.selectedIndex]?.text || 'Protective Action';
+          try {
+            await ImpactService.logAction({ actionType, actionTitle, cityName: city.name });
+            showToast('Action saved to your Mitigation Ledger!', 'success');
+          } catch (e) {
+            showToast(e.message, 'error');
+          }
         }
       });
     };
   }
+
+  const loadLive = async () => {
+    const { city } = LocationService.getCurrentLocation();
+    const liveStation = await AtmosphericService.fetchLiveConditions(city);
+    applyStationToDom(liveStation);
+    initTrajectoryChart(chartMode === '12h' ? liveStation.hourly.slice(0, 12) : liveStation.hourly);
+  };
+
+  const refreshBtn = document.getElementById('refresh-live-aqi-btn');
+  if (refreshBtn) {
+    refreshBtn.onclick = async () => {
+      showToast('Fetching latest Open-Meteo telemetry...', 'info');
+      await loadLive();
+    };
+  }
+
+  await loadLive();
 }
 
-function initTrajectoryChart() {
-  const canvas = document.getElementById('trajectory-chart-canvas');
-  if (!canvas) return;
+function applyStationToDom(station) {
+  const pill = document.getElementById('dash-data-source-pill');
+  if (pill) {
+    pill.textContent = station.isLive ? 'LIVE • Open-Meteo Copernicus CAMS' : 'SIMULATED DEMO FALLBACK';
+    pill.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${station.isLive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}`;
+  }
 
-  const forecast = AtmosphericService.get24HourForecast();
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('dash-aqi-value', station.aqi);
+  setText('dash-aqi-status', station.status);
+  setText('dash-data-tag', station.isLive ? 'Live CAMS' : 'Simulated');
+  setText('dash-pm25', station.metrics.pm25);
+  setText('dash-pm10', station.metrics.pm10);
+  setText('dash-no2', station.metrics.no2);
+  setText('dash-o3', station.metrics.o3);
+  setText('dash-temp', station.microclimate.temp);
+  setText('dash-wind', station.microclimate.windSpeed);
+  setText('dash-humidity', station.microclimate.humidity);
+  setText('dash-pressure', station.microclimate.pressure);
+  setText('dash-chart-subtitle', station.source);
+
+  const aqiValEl = document.getElementById('dash-aqi-value');
+  if (aqiValEl) {
+    const color = station.aqi <= 50 ? 'text-emerald-400' : (station.aqi <= 100 ? 'text-amber-400' : 'text-rose-400');
+    aqiValEl.className = `font-display-lg text-5xl font-extrabold ${color}`;
+  }
+
+  const headerAqi = document.getElementById('header-aqi-display');
+  if (headerAqi) {
+    headerAqi.textContent = `${station.status} (${station.aqi})`;
+  }
+}
+
+function initTrajectoryChart(hourlyData) {
+  const canvas = document.getElementById('trajectory-chart-canvas');
+  if (!canvas || !hourlyData) return;
+
+  const styles = getComputedStyle(document.documentElement);
+  const tickColor = styles.getPropertyValue('--outline').trim() || '#918fa1';
+  const cardBg = styles.getPropertyValue('--surface-card').trim() || '#1b1f2b';
+  const textColor = styles.getPropertyValue('--on-surface').trim() || '#dfe2f2';
+
   const ctx = canvas.getContext('2d');
   if (trajectoryChart) trajectoryChart.destroy();
 
   const gradient = ctx.createLinearGradient(0, 0, 0, 240);
-  gradient.addColorStop(0, 'rgba(80, 70, 229, 0.45)');
-  gradient.addColorStop(0.6, 'rgba(80, 70, 229, 0.1)');
-  gradient.addColorStop(1, 'rgba(15, 19, 30, 0)');
+  gradient.addColorStop(0, 'rgba(80, 70, 229, 0.4)');
+  gradient.addColorStop(1, 'rgba(80, 70, 229, 0.0)');
 
   trajectoryChart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: forecast.map(f => f.time),
+      labels: hourlyData.map(f => f.time),
       datasets: [
         {
-          label: 'Atmospheric AQI',
-          data: forecast.map(f => f.aqi),
-          borderColor: '#8B7CF6',
+          label: 'US AQI',
+          data: hourlyData.map(f => f.aqi),
+          borderColor: '#6366f1',
           backgroundColor: gradient,
           borderWidth: 2.5,
           tension: 0.4,
           fill: true,
-          pointBackgroundColor: forecast.map(f => f.aqi <= 50 ? '#4ade80' : (f.aqi > 100 ? '#fb7185' : '#fbbf24')),
-          pointRadius: 4,
+          pointBackgroundColor: hourlyData.map(f => f.aqi <= 50 ? '#4ade80' : (f.aqi > 100 ? '#fb7185' : '#fbbf24')),
+          pointRadius: 3.5,
           pointHoverRadius: 6
         },
         {
           label: 'PM2.5 (µg/m³)',
-          data: forecast.map(f => f.pm25),
-          borderColor: '#7bd4dd',
-          borderWidth: 1.5,
+          data: hourlyData.map(f => f.pm25),
+          borderColor: '#06b6d4',
+          borderWidth: 1.75,
           borderDash: [4, 4],
           tension: 0.4,
           fill: false,
@@ -284,27 +363,19 @@ function initTrajectoryChart() {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: {
-          labels: { color: '#918fa1', font: { family: 'Inter', size: 11 } }
-        },
+        legend: { labels: { color: tickColor, font: { family: 'Inter', size: 11 } } },
         tooltip: {
-          backgroundColor: 'rgba(27, 31, 43, 0.95)',
-          titleColor: '#ffffff',
-          bodyColor: '#dfe2f2',
-          borderColor: 'rgba(80, 70, 229, 0.4)',
+          backgroundColor: cardBg,
+          titleColor: textColor,
+          bodyColor: textColor,
+          borderColor: 'rgba(99, 102, 241, 0.4)',
           borderWidth: 1,
           padding: 10
         }
       },
       scales: {
-        x: {
-          grid: { color: 'rgba(145, 143, 161, 0.1)' },
-          ticks: { color: '#918fa1', font: { size: 10 } }
-        },
-        y: {
-          grid: { color: 'rgba(145, 143, 161, 0.1)' },
-          ticks: { color: '#918fa1', font: { size: 10 } }
-        }
+        x: { grid: { color: 'rgba(145, 143, 161, 0.14)' }, ticks: { color: tickColor, font: { size: 10 } } },
+        y: { grid: { color: 'rgba(145, 143, 161, 0.14)' }, ticks: { color: tickColor, font: { size: 10 } } }
       }
     }
   });

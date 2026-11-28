@@ -1,836 +1,454 @@
-// Indoor Intelligence & Sanctuary Health Diagnostics Page
+// Indoor Intelligence & Sanctuary Health Diagnostics (Interactive + SQLite State + Transparent Simulated IoT Label)
 import { SanctuaryService } from '../services/sanctuaryService.js';
+import { AtmosphericService } from '../services/atmosphericService.js';
 import { showToast } from '../utils/toast.js';
 import { showModal } from '../utils/modal.js';
+import { escapeHtml } from '../utils/sanitize.js';
+
+let currentZones = [];
+let activeProtocolFilter = 'all';
+let purgeActive = false;
+let autoMeshEnabled = true;
 
 export function renderIndoorSanctuary() {
-  return `
-    <div class="relative w-full flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-container/40 via-surface-container-lowest to-surface-container-lowest overflow-y-auto px-4 md:px-8 py-6">
-      <div class="flex flex-col w-full gap-space-lg">
-<!-- Top Sanctuary Control & KPI Summary Banner -->
-<section class="flex flex-col gap-space-md">
-<div class="flex flex-col xl:flex-row xl:items-end justify-between gap-space-md">
-<div class="flex flex-col gap-space-xs max-w-3xl">
-<div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-primary-container/20 text-primary">
-<span class="material-symbols-outlined text-sm animate-pulse">shield_with_heart</span>
-<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary">Bio-Architectural Shield active</span>
-<span class="w-1 h-1 rounded-full bg-primary"></span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">4 Micro-Zones Monitored</span>
-</div>
-<h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">
-          Indoor Intelligence <span class="text-primary font-normal">•</span> Sanctuary Health Index
-        </h1>
-<p class="font-body-md text-body-md text-on-surface-variant">
-          Real-time room microclimate diagnostics, dynamic building envelope monitoring, autonomous filtration, and AI mitigation protocols.
-        </p>
-</div>
-<!-- Action controls -->
-<div class="flex items-center flex-wrap gap-space-sm">
-<button class="group relative flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-primary-container text-on-primary-container font-title-md text-title-md transition-all duration-200 hover:shadow-[0_0_24px_rgba(80,70,229,0.55)]" id="purge-btn" onclick="togglePurge()" style="background-color: rgb(87, 112, 122); color: rgb(222, 220, 220);">
-<span class="material-symbols-outlined text-xl group-hover:rotate-180 transition-transform duration-500">cyclone</span>
-<span>Trigger Pre-Ventilation Purge</span>
-</button>
-<button class="flex items-center gap-2 px-space-md py-2.5 rounded-xl bg-surface-container-high text-on-surface font-title-md text-title-md transition-all duration-200 hover:bg-surface-variant hover:text-primary">
-<span class="material-symbols-outlined text-xl text-primary">assessment</span>
-<span>Generate Room Audit</span>
-</button>
-<div class="flex items-center gap-2 px-space-md py-2 rounded-xl bg-surface-container-low">
-<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Auto-Mesh</span>
-<button class="relative w-11 h-6 rounded-full bg-primary-container transition-colors duration-200 focus:outline-none" id="mesh-toggle" onclick="toggleAutoMesh()">
-<span class="absolute left-6 top-1 w-4 h-4 rounded-full bg-surface shadow-md transition-all duration-200" id="mesh-knob"></span>
-</button>
-</div>
-</div>
-</div>
-<!-- 4 High-Impact Telemetry KPI Modules -->
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-md">
-<!-- Card 1: Sanctuary Health Score -->
-<div class="relative overflow-hidden rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-md flex flex-col justify-between shadow-xl">
-<div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-primary-container/20 blur-2xl pointer-events-none"></div>
-<div class="flex items-center justify-between">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Telemetry Analysis</span>
-<span class="font-title-md text-title-md text-on-surface">Sanctuary Health Score</span>
-</div>
-<span class="p-2 rounded-xl bg-primary-container/20 text-primary material-symbols-outlined">verified</span>
-</div>
-<div class="flex items-baseline gap-2 mt-3">
-<span class="font-telemetry-num text-telemetry-num text-on-surface font-extrabold tracking-tight">94</span>
-<span class="font-headline-sm text-headline-sm text-outline">/ 100</span>
-</div>
-<div class="mt-3 pt-3 flex flex-col gap-1">
-<div class="flex items-center justify-between font-label-sm text-label-sm">
-<span class="text-primary font-semibold flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> Optimal Sanctuary
-            </span>
-<span class="text-on-surface-variant font-medium">Outdoor AQI 142 → Indoor 18</span>
-</div>
-<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
-<div class="bg-primary h-full rounded-full w-[94%]"></div>
-</div>
-</div>
-</div>
-<!-- Card 2: Differential Infiltration -->
-<div class="relative overflow-hidden rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-md flex flex-col justify-between shadow-xl">
-<div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-secondary-container/20 blur-2xl pointer-events-none"></div>
-<div class="flex items-center justify-between">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Differential Metric</span>
-<span class="font-title-md text-title-md text-on-surface">Outdoor vs Indoor</span>
-</div>
-<span class="p-2 rounded-xl bg-secondary-container/20 text-secondary material-symbols-outlined">compare_arrows</span>
-</div>
-<div class="flex items-baseline gap-1 mt-3">
-<span class="font-telemetry-num text-telemetry-num text-primary font-extrabold tracking-tight" style="color: rgb(123, 145, 156);">-87.3%</span>
-<span class="font-body-sm text-body-sm text-secondary font-medium uppercase tracking-wider">PM2.5 Delta</span>
-</div>
-<div class="mt-3 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-<div class="flex flex-col">
-<span class="text-outline">Exterior Array</span>
-<span class="text-error font-semibold">56.4 µg/m³</span>
-</div>
-<span class="material-symbols-outlined text-outline">arrow_forward</span>
-<div class="flex flex-col items-end">
-<span class="text-outline">Indoor Core</span>
-<span class="text-primary font-semibold">7.2 µg/m³</span>
-</div>
-</div>
-</div>
-<!-- Card 3: Infiltration Barrier Status -->
-<div class="relative overflow-hidden rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-md flex flex-col justify-between shadow-xl">
-<div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-primary/10 blur-2xl pointer-events-none"></div>
-<div class="flex items-center justify-between">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Envelope Barrier</span>
-<span class="font-title-md text-title-md text-on-surface">Ventilation Window</span>
-</div>
-<span class="p-2 rounded-xl bg-surface-container-high text-primary material-symbols-outlined">lock</span>
-</div>
-<div class="flex items-baseline gap-2 mt-3">
-<span class="font-telemetry-num text-telemetry-num text-on-surface font-extrabold tracking-tight">SEALED</span>
-</div>
-<div class="mt-3 pt-3 flex items-center justify-between font-label-sm text-label-sm">
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-sm text-secondary">schedule</span>
-<span>Next Safe Intake Window:</span>
-</div>
-<span class="text-primary font-semibold">16:15 - 18:30</span>
-</div>
-</div>
-<!-- Card 4: Scrubber Mesh Fleet -->
-<div class="relative overflow-hidden rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-md flex flex-col justify-between shadow-xl">
-<div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-primary-container/20 blur-2xl pointer-events-none"></div>
-<div class="flex items-center justify-between">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Active Air Scrubber Mesh</span>
-<span class="font-title-md text-title-md text-on-surface">Fleet Telemetry</span>
-</div>
-<span class="p-2 rounded-xl bg-primary-container/20 text-primary material-symbols-outlined" style="background-color: rgba(87, 112, 122, 0.25); color: rgb(123, 145, 156);">arrow_forward_ios</span>
-</div>
-<div class="flex items-baseline gap-2 mt-3">
-<span class="font-telemetry-num text-telemetry-num text-on-surface font-extrabold tracking-tight">4 / 4</span>
-<span class="font-body-sm text-body-sm text-primary font-medium uppercase">Units Online</span>
-</div>
-<div class="mt-3 pt-3 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-<span>Aggregate CADR: <strong class="text-on-surface">480 m³/h</strong></span>
-<span class="text-primary">84% Filter Avg</span>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 2: Room-Based Intelligence Matrix -->
-<section class="flex flex-col gap-space-md">
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
-<div>
-<h2 class="font-headline-md text-headline-md font-bold text-on-surface">Microclimate Sanctuary Zones</h2>
-<p class="font-body-sm text-body-sm text-outline">Real-time multi-sensor telemetry, hazardous emission warnings, and device autonomous throttling</p>
-</div>
-<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-outline">
-<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-<span>Sampling interval: 2.5s • Direct Mesh Node Sync</span>
-</div>
-</div>
-<!-- 4 Room Bento Cards Grid -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
-<!-- ROOM 1: LIVING ROOM -->
-<div class="rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-lg flex flex-col gap-space-md shadow-xl transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(80,70,229,0.3)]">
-<!-- Room Header -->
-<div class="flex items-start justify-between gap-space-sm">
-<div class="flex items-center gap-space-sm">
-<div class="p-2.5 rounded-xl bg-primary-container/20 text-primary">
-<span class="material-symbols-outlined text-2xl">weekend</span>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md font-bold text-on-surface">Living Room</h3>
-<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm">Primary Zone • Windward</span>
-</div>
-<p class="font-body-sm text-body-sm text-outline">South-Facing Exposure • 42 m²</p>
-</div>
-</div>
-<div class="flex flex-col items-end">
-<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container/20 text-primary font-label-md text-label-md font-semibold">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              Grade A • 96/100
-            </div>
-<span class="font-label-sm text-label-sm text-outline mt-0.5">Estimated Health Index</span>
-</div>
-</div>
-<!-- Metric Readout Strip -->
-<div class="grid grid-cols-5 gap-2 p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">PM2.5</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">8.1</span>
-<span class="font-label-sm text-label-sm text-primary">µg/m³ (Good)</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">CO2</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">640</span>
-<span class="font-label-sm text-label-sm text-outline">ppm</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">TVOC</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">0.12</span>
-<span class="font-label-sm text-label-sm text-outline">mg/m³</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Humidity</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">46%</span>
-<span class="font-label-sm text-label-sm text-outline">Relative</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Temp</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">21.4</span>
-<span class="font-label-sm text-label-sm text-outline">°C</span>
-</div>
-</div>
-<!-- AI Diagnostics & Infiltration -->
-<div class="flex flex-col gap-space-xs text-body-sm font-body-sm">
-<div class="p-space-sm rounded-xl bg-surface-container-high/60 flex items-start gap-2">
-<span class="material-symbols-outlined text-primary text-lg mt-0.5">auto_awesome</span>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-primary font-semibold uppercase">AI Recommended Mitigation</span>
-<p class="text-on-surface">Maintain HEPA Smart Unit 01 at Auto-Eco (35% RPM). Keep double-glazed balcony slider latched until 16:15 inversion lift.</p>
-</div>
-</div>
-<div class="flex items-center justify-between px-space-xs text-on-surface-variant font-label-sm text-label-sm">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-sm text-outline">warning</span>
-              Sources: Window micro-drafts (street facade), foot traffic particulate resuspension.
-            </span>
-</div>
-</div>
-<!-- Device Telemetry Bar -->
-<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex items-center gap-space-sm">
-<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-lg">mode_fan</span>
-</div>
-<div class="flex flex-col">
-<span class="font-title-md text-title-md text-on-surface">Smart Air Scrubber 01</span>
-<span class="font-label-sm text-label-sm text-outline">Active Auto-Boost • CADR 320 m³/h • H13 HEPA (82%)</span>
-</div>
-</div>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors">
-            Configure
-          </button>
-</div>
-<!-- Interactive Room Tasks -->
-<div class="flex flex-col gap-2 pt-1">
-<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Sanctuary Maintenance Checklist</span>
-<div class="flex flex-col gap-1.5">
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">South-facing sill foam seal inspected</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">HEPA unit intake grille vacuumed (3d ago)</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Dust damp-cloth wipe down prior to evening workout</span>
-</label>
-</div>
-</div>
-</div>
-<!-- ROOM 2: KITCHEN & DINING -->
-<div class="rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-lg flex flex-col gap-space-md shadow-xl transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(80,70,229,0.3)]">
-<!-- Room Header -->
-<div class="flex items-start justify-between gap-space-sm">
-<div class="flex items-center gap-space-sm">
-<div class="p-2.5 rounded-xl bg-error-container/20 text-error">
-<span class="material-symbols-outlined text-2xl">soup_kitchen</span>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md font-bold text-on-surface">Kitchen &amp; Dining</h3>
-<span class="px-2 py-0.5 rounded-full bg-error-container/40 text-on-error-container font-label-sm text-label-sm">Combustion Zone</span>
-</div>
-<p class="font-body-sm text-body-sm text-outline">Active Hazard Zone • 26 m²</p>
-</div>
-</div>
-<div class="flex flex-col items-end">
-<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container/30 text-error font-label-md text-label-md font-semibold">
-<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
-              Grade B+ • 86/100
-            </div>
-<span class="font-label-sm text-label-sm text-error mt-0.5">Cooking Activity Spike</span>
-</div>
-</div>
-<!-- Metric Readout Strip -->
-<div class="grid grid-cols-5 gap-2 p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">PM2.5</span>
-<span class="font-headline-sm text-headline-sm text-error font-bold">14.8</span>
-<span class="font-label-sm text-label-sm text-error">µg/m³ (Spike)</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">NO2</span>
-<span class="font-headline-sm text-headline-sm text-error font-bold">32.4</span>
-<span class="font-label-sm text-label-sm text-error">ppb (Residual)</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">TVOC</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">0.48</span>
-<span class="font-label-sm text-label-sm text-outline">mg/m³</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">CO2</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">780</span>
-<span class="font-label-sm text-label-sm text-outline">ppm</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Temp</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">23.8</span>
-<span class="font-label-sm text-label-sm text-outline">°C</span>
-</div>
-</div>
-<!-- AI Diagnostics & Actions -->
-<div class="flex flex-col gap-space-xs text-body-sm font-body-sm">
-<div class="p-space-sm rounded-xl bg-error-container/10 flex items-start gap-2">
-<span class="material-symbols-outlined text-error text-lg mt-0.5">priority_high</span>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-error font-semibold uppercase">AI Emission Countermeasure</span>
-<p class="text-on-surface">Run range hood exhaust on High (Level 3) for 12 minutes post-simmer. Isolate kitchen sliding door to prevent aerosol migration into hallway.</p>
-</div>
-</div>
-<div class="flex items-center justify-between px-space-xs text-on-surface-variant font-label-sm text-label-sm">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-sm text-outline">skillet</span>
-              Sources: Gas range combustion byproduct, high-heat oil aerosolization, spice vapor.
-            </span>
-</div>
-</div>
-<!-- Device Telemetry Bar -->
-<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex items-center gap-space-sm">
-<div class="w-8 h-8 rounded-lg bg-error-container/30 flex items-center justify-center text-error">
-<span class="material-symbols-outlined text-lg animate-spin">cyclone</span>
-</div>
-<div class="flex flex-col">
-<span class="font-title-md text-title-md text-on-surface">Kitchen Air Scrubber Pro</span>
-<span class="font-label-sm text-label-sm text-outline">Turbo Extract engaged • 60% fan speed • VOC filter 91%</span>
-</div>
-</div>
-<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md shadow-sm" style="background-color: rgb(87, 112, 122); color: rgb(222, 220, 220);">
-            Boost 100%
-          </button>
-</div>
-<!-- Interactive Room Tasks -->
-<div class="flex flex-col gap-2 pt-1">
-<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Sanctuary Maintenance Checklist</span>
-<div class="flex flex-col gap-1.5">
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Range hood exhaust activated before pan ignition</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Back burner lid seal placed to trap aromatic compounds</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Kitchen corridor pocket door latched</span>
-</label>
-</div>
-</div>
-</div>
-<!-- ROOM 3: PRIMARY BEDROOM (Child & Rest Sanctuary) -->
-<div class="rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-lg flex flex-col gap-space-md shadow-xl transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(80,70,229,0.3)]">
-<!-- Room Header -->
-<div class="flex items-start justify-between gap-space-sm">
-<div class="flex items-center gap-space-sm">
-<div class="p-2.5 rounded-xl bg-primary-container/20 text-primary">
-<span class="material-symbols-outlined text-2xl">bed</span>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md font-bold text-on-surface">Primary Bedroom</h3>
-<span class="px-2 py-0.5 rounded-full bg-secondary-container/40 text-secondary font-label-sm text-label-sm">Asthma Guard Zone</span>
-</div>
-<p class="font-body-sm text-body-sm text-outline">Child &amp; Rest Sanctuary • 32 m²</p>
-</div>
-</div>
-<div class="flex flex-col items-end">
-<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container/20 text-primary font-label-md text-label-md font-semibold">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              Grade A+ • 98/100
-            </div>
-<span class="font-label-sm text-label-sm text-primary mt-0.5">Pediatric Guard Locked</span>
-</div>
-</div>
-<!-- Metric Readout Strip -->
-<div class="grid grid-cols-5 gap-2 p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">PM2.5</span>
-<span class="font-headline-sm text-headline-sm text-primary font-bold">3.4</span>
-<span class="font-label-sm text-label-sm text-primary">µg/m³ (Ultra)</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">CO2</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">520</span>
-<span class="font-label-sm text-label-sm text-outline">ppm</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">HCHO</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">0.01</span>
-<span class="font-label-sm text-label-sm text-outline">mg/m³</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Sound</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">22</span>
-<span class="font-label-sm text-label-sm text-outline">dB (Silent)</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">RH</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">48%</span>
-<span class="font-label-sm text-label-sm text-outline">Balanced</span>
-</div>
-</div>
-<!-- AI Diagnostics & Actions -->
-<div class="flex flex-col gap-space-xs text-body-sm font-body-sm">
-<div class="p-space-sm rounded-xl bg-surface-container-high/60 flex items-start gap-2">
-<span class="material-symbols-outlined text-primary text-lg mt-0.5">health_and_safety</span>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-primary font-semibold uppercase">Pediatric Allergy Defense</span>
-<p class="text-on-surface">Whisper-Quiet laminar flow engaged for sleep cycle. Ozone-free true medical HEPA running at 18 dB. Infiltration zero-breach confirmed.</p>
-</div>
-</div>
-<div class="flex items-center justify-between px-space-xs text-on-surface-variant font-label-sm text-label-sm">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-sm text-outline">air</span>
-              Sources: Bedding textile lint microfibers, overnight CO2 accumulation.
-            </span>
-</div>
-</div>
-<!-- Device Telemetry Bar -->
-<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex items-center gap-space-sm">
-<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-lg">nightlight</span>
-</div>
-<div class="flex flex-col">
-<span class="font-title-md text-title-md text-on-surface">Medical Air Purifier 03</span>
-<span class="font-label-sm text-label-sm text-outline">Ultra-Silent Sleep Mode • UV-C neutralizer passive • Filter 89%</span>
-</div>
-</div>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors">
-            Configure
-          </button>
-</div>
-<!-- Interactive Room Tasks -->
-<div class="flex flex-col gap-2 pt-1">
-<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Sanctuary Maintenance Checklist</span>
-<div class="flex flex-col gap-1.5">
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Bedroom airlock protocol active</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Pediatric night air quality threshold lock (PM2.5 &lt; 5 µg/m³)</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Fresh linen particulate tumble cycle prior to bed turn-down</span>
-</label>
-</div>
-</div>
-</div>
-<!-- ROOM 4: WORKSPACE & HOME LAB -->
-<div class="rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-lg flex flex-col gap-space-md shadow-xl transition-all duration-300 hover:shadow-[0_12px_32px_-8px_rgba(80,70,229,0.3)]">
-<!-- Room Header -->
-<div class="flex items-start justify-between gap-space-sm">
-<div class="flex items-center gap-space-sm">
-<div class="p-2.5 rounded-xl bg-primary-container/20 text-primary">
-<span class="material-symbols-outlined text-2xl">terminal</span>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md font-bold text-on-surface">Workspace &amp; Home Lab</h3>
-<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm">Cognitive Zone</span>
-</div>
-<p class="font-body-sm text-body-sm text-outline">North-Facing Studio • 18 m²</p>
-</div>
-</div>
-<div class="flex flex-col items-end">
-<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container/20 text-primary font-label-md text-label-md font-semibold">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-              Grade A • 92/100
-            </div>
-<span class="font-label-sm text-label-sm text-outline mt-0.5">High Focus Retained</span>
-</div>
-</div>
-<!-- Metric Readout Strip -->
-<div class="grid grid-cols-5 gap-2 p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">PM2.5</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">6.8</span>
-<span class="font-label-sm text-label-sm text-primary">µg/m³</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">CO2</span>
-<span class="font-headline-sm text-headline-sm text-error font-bold">810</span>
-<span class="font-label-sm text-label-sm text-error">ppm (Alert)</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">TVOC</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">0.18</span>
-<span class="font-label-sm text-label-sm text-outline">mg/m³</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">VOC</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">0.05</span>
-<span class="font-label-sm text-label-sm text-outline">ppm</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Temp</span>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">20.8</span>
-<span class="font-label-sm text-label-sm text-outline">°C</span>
-</div>
-</div>
-<!-- AI Diagnostics & Actions -->
-<div class="flex flex-col gap-space-xs text-body-sm font-body-sm">
-<div class="p-space-sm rounded-xl bg-surface-container-high/60 flex items-start gap-2">
-<span class="material-symbols-outlined text-primary text-lg mt-0.5">psychology</span>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-primary font-semibold uppercase">Cognitive Focus Alert</span>
-<p class="text-on-surface">CO2 at 810 ppm reduces executive focus by ~6%. Brief 3-minute mechanical fresh air intake cycle recommended to flush CO2 down to ~550 ppm without outdoor PM2.5 infiltration.</p>
-</div>
-</div>
-<div class="flex items-center justify-between px-space-xs text-on-surface-variant font-label-sm text-label-sm">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-sm text-outline">print</span>
-              Sources: Laser printer toner micro-aerosols, closed-door respiration.
-            </span>
-</div>
-</div>
-<!-- Device Telemetry Bar -->
-<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low">
-<div class="flex items-center gap-space-sm">
-<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-lg">desk</span>
-</div>
-<div class="flex flex-col">
-<span class="font-title-md text-title-md text-on-surface">Compact Desktop Purifier</span>
-<span class="font-label-sm text-label-sm text-outline">Active Eco • 45% RPM • Carbon Recirculator • Filter 78%</span>
-</div>
-</div>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors">
-            Configure
-          </button>
-</div>
-<!-- Interactive Room Tasks -->
-<div class="flex flex-col gap-2 pt-1">
-<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Sanctuary Maintenance Checklist</span>
-<div class="flex flex-col gap-1.5">
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Printer micro-filter trap engaged</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Trigger 3-minute mechanical CO2 flush</span>
-</label>
-<label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/60 hover:bg-surface-container-high/50 cursor-pointer transition-colors">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Monitor desk level VOC sensor</span>
-</label>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 3: Lower Section - Fleet Mesh & Interactive Master Protocol Checklist -->
-<section class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg">
-<!-- Left Panel: Autonomous Air Purifier & Building Envelope Mesh (7 Cols) -->
-<div class="xl:col-span-7 flex flex-col gap-space-md">
-<div class="rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-lg flex flex-col gap-space-md shadow-xl">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-space-sm">
-<div class="p-2 rounded-xl bg-primary-container/20 text-primary">
-<span class="material-symbols-outlined text-2xl">device_hub</span>
-</div>
-<div>
-<h2 class="font-title-md text-title-md font-bold text-on-surface">Autonomous Scrubber Fleet &amp; Envelope Barrier</h2>
-<p class="font-body-sm text-body-sm text-outline">Decentralized peer-to-peer purification mesh balancing pressure cascades</p>
-</div>
-</div>
-<span class="font-label-sm text-label-sm text-primary bg-primary-container/20 px-2.5 py-1 rounded-full font-semibold">Continuous Mesh Sync</span>
-</div>
-<!-- Envelope Tightness Gauge Graphic Component -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-md p-space-md rounded-xl bg-surface-container-low">
-<div class="flex items-center gap-space-sm">
-<!-- Inline SVG Gauge (Tightness ACH50) -->
-<div class="relative w-14 h-14 flex items-center justify-center">
-<svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-<circle class="text-surface-container-highest" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-width="3.5"></circle>
-<circle class="text-primary" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="88" stroke-dashoffset="24" stroke-linecap="round" stroke-width="3.5"></circle>
-</svg>
-<span class="absolute font-label-md text-label-md font-bold text-on-surface">1.8</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Envelope Tightness</span>
-<span class="font-title-md text-title-md text-on-surface font-bold">1.8 ACH50</span>
-<span class="font-label-sm text-label-sm text-primary">High-Performance Seal</span>
-</div>
-</div>
-<div class="flex items-center gap-space-sm">
-<!-- Inline SVG Gauge (Air Infiltration) -->
-<div class="relative w-14 h-14 flex items-center justify-center">
-<svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-<circle class="text-surface-container-highest" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-width="3.5"></circle>
-<circle class="text-secondary" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="88" stroke-dashoffset="15" stroke-linecap="round" stroke-width="3.5"></circle>
-</svg>
-<span class="absolute font-label-md text-label-md font-bold text-on-surface">0.12</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Air Infiltration</span>
-<span class="font-title-md text-title-md text-on-surface font-bold">0.12 CFM/ft²</span>
-<span class="font-label-sm text-label-sm text-secondary">Near Zero Seepage</span>
-</div>
-</div>
-<div class="flex items-center gap-space-sm">
-<!-- Inline SVG Gauge (Positive Pressure) -->
-<div class="relative w-14 h-14 flex items-center justify-center">
-<svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-<circle class="text-surface-container-highest" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-width="3.5"></circle>
-<circle class="text-primary-container" cx="18" cy="18" fill="none" r="14" stroke="currentColor" stroke-dasharray="88" stroke-dashoffset="30" stroke-linecap="round" stroke-width="3.5"></circle>
-</svg>
-<span class="absolute font-label-md text-label-md font-bold text-on-surface">+14</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline">Cascade Pressure</span>
-<span class="font-title-md text-title-md text-on-surface font-bold">+14 Pascals</span>
-<span class="font-label-sm text-label-sm text-primary">Outward Barrier Active</span>
-</div>
-</div>
-</div>
-<!-- Fleet Table -->
-<div class="overflow-x-auto">
-<table class="w-full text-left font-body-sm text-body-sm">
-<thead>
-<tr class="font-label-sm text-label-sm uppercase tracking-wider text-outline">
-<th class="py-2.5 px-3">Unit Hardware</th>
-<th class="py-2.5 px-3">Zone</th>
-<th class="py-2.5 px-3">Filter Matrix</th>
-<th class="py-2.5 px-3">Health</th>
-<th class="py-2.5 px-3">Power</th>
-<th class="py-2.5 px-3">State</th>
-</tr>
-</thead>
-<tbody class="text-on-surface">
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="py-3 px-3 font-medium flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Scrubber 01 (HEPA Prime)
-                </td>
-<td class="py-3 px-3 text-on-surface-variant">Living Room</td>
-<td class="py-3 px-3 text-on-surface-variant">True HEPA H13 + Carbon</td>
-<td class="py-3 px-3 font-semibold text-primary">82%</td>
-<td class="py-3 px-3 text-outline">18W</td>
-<td class="py-3 px-3">
-<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Auto-Eco (35%)</span>
-</td>
-</tr>
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="py-3 px-3 font-medium flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-error"></span>
-                  Kitchen Scrubber Pro
-                </td>
-<td class="py-3 px-3 text-on-surface-variant">Kitchen &amp; Dining</td>
-<td class="py-3 px-3 text-on-surface-variant">Granular Carbon + Grease Trap</td>
-<td class="py-3 px-3 font-semibold text-primary">91%</td>
-<td class="py-3 px-3 text-outline">54W</td>
-<td class="py-3 px-3">
-<span class="px-2 py-0.5 rounded-full bg-error-container/40 text-on-error-container font-label-sm text-label-sm">Turbo Extract (60%)</span>
-</td>
-</tr>
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="py-3 px-3 font-medium flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Medical Purifier 03
-                </td>
-<td class="py-3 px-3 text-on-surface-variant">Primary Bedroom</td>
-<td class="py-3 px-3 text-on-surface-variant">Medical H14 + UV Neutralizer</td>
-<td class="py-3 px-3 font-semibold text-primary">89%</td>
-<td class="py-3 px-3 text-outline">9W</td>
-<td class="py-3 px-3">
-<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm">Whisper Silent (18dB)</span>
-</td>
-</tr>
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="py-3 px-3 font-medium flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-                  Compact Desktop 04
-                </td>
-<td class="py-3 px-3 text-on-surface-variant">Home Lab</td>
-<td class="py-3 px-3 text-on-surface-variant">Micro-Carbon Sieve</td>
-<td class="py-3 px-3 font-semibold text-secondary">78%</td>
-<td class="py-3 px-3 text-outline">12W</td>
-<td class="py-3 px-3">
-<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Active Eco (45%)</span>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<!-- Right Panel: Master Clean-Air Protocol Checklist (5 Cols) -->
-<div class="xl:col-span-5 flex flex-col gap-space-md">
-<div class="rounded-2xl bg-surface-container/60 backdrop-blur-xl p-space-lg flex flex-col gap-space-md shadow-xl flex-1 justify-between">
-<div class="flex flex-col gap-space-sm">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-space-sm">
-<div class="p-2 rounded-xl bg-primary-container/20 text-primary">
-<span class="material-symbols-outlined text-2xl">checklist</span>
-</div>
-<h2 class="font-title-md text-title-md font-bold text-on-surface">Interactive Protocol Tasks</h2>
-</div>
-<button class="font-label-sm text-label-sm text-primary hover:underline" onclick="markAllCompleted()">Complete All</button>
-</div>
-<!-- Protocol Filter Tabs -->
-<div class="flex items-center gap-1 p-1 rounded-xl bg-surface-container-low overflow-x-auto">
-<button class="px-3 py-1 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm transition-colors whitespace-nowrap" id="tab-all" onclick="filterChecklist('all')">All Rooms</button>
-<button class="px-3 py-1 rounded-lg text-outline hover:text-on-surface font-label-sm text-label-sm transition-colors whitespace-nowrap" id="tab-urgent" onclick="filterChecklist('urgent')">Urgent</button>
-<button class="px-3 py-1 rounded-lg text-outline hover:text-on-surface font-label-sm text-label-sm transition-colors whitespace-nowrap" id="tab-routine" onclick="filterChecklist('routine')">Daily Routine</button>
-<button class="px-3 py-1 rounded-lg text-outline hover:text-on-surface font-label-sm text-label-sm transition-colors whitespace-nowrap" id="tab-asthma" onclick="filterChecklist('asthma')">Leo's Guard</button>
-</div>
-<!-- Master Checklist Dynamic List -->
-<div class="flex flex-col gap-2 pt-2" id="protocol-list">
-<!-- Item 1 -->
-<div class="protocol-item urgent flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high/60 transition-colors">
-<label class="flex items-center gap-3 cursor-pointer">
-<input class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<div class="flex flex-col">
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Deploy Kitchen Back Burner Seal</span>
-<span class="font-label-sm text-label-sm text-outline">Kitchen • Stop spice &amp; aerosol diffusion</span>
-</div>
-</label>
-<span class="px-2 py-0.5 rounded-full bg-error-container/30 text-error font-label-sm text-label-sm">Urgent</span>
-</div>
-<!-- Item 2 -->
-<div class="protocol-item urgent flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high/60 transition-colors">
-<label class="flex items-center gap-3 cursor-pointer">
-<input class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<div class="flex flex-col">
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Trigger 3-min CO2 Flush in Workspace</span>
-<span class="font-label-sm text-label-sm text-outline">Home Lab • Cognitive threshold exceeded (810 ppm)</span>
-</div>
-</label>
-<button class="px-2.5 py-1 rounded-lg bg-primary-container text-on-primary-container font-label-sm text-label-sm hover:shadow-[0_0_12px_rgba(80,70,229,0.5)]" onclick="triggerMiniFlush(this)" style="background-color: rgb(87, 112, 122); color: rgb(222, 220, 220);">
-                Execute
-              </button>
-</div>
-<!-- Item 3 -->
-<div class="protocol-item asthma flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high/60 transition-colors">
-<label class="flex items-center gap-3 cursor-pointer">
-<input checked="" class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<div class="flex flex-col">
-<span class="font-body-sm text-body-sm text-on-surface-variant line-through">Bedside PM2.5 Medical Gate (&lt; 5 µg/m³)</span>
-<span class="font-label-sm text-label-sm text-outline">Primary Bed • Pediatric lock active</span>
-</div>
-</label>
-<span class="px-2 py-0.5 rounded-full bg-primary-container/20 text-primary font-label-sm text-label-sm">Guarded</span>
-</div>
-<!-- Item 4 -->
-<div class="protocol-item routine flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container-high/60 transition-colors">
-<label class="flex items-center gap-3 cursor-pointer">
-<input class="w-4 h-4 rounded text-primary-container bg-surface-variant border-none focus:ring-0" type="checkbox">
-<div class="flex flex-col">
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Living Room Dust Wipe Down</span>
-<span class="font-label-sm text-label-sm text-outline">Routine Maintenance • Before evening workout</span>
-</div>
-</label>
-<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-outline font-label-sm text-label-sm">Routine</span>
-</div>
-</div>
-</div>
-<!-- AI Educational Tip Card -->
-<div class="mt-4 p-space-md rounded-xl bg-primary-container/10 flex items-start gap-space-sm">
-<span class="material-symbols-outlined text-primary text-xl mt-0.5">lightbulb</span>
-<div class="flex flex-col gap-1">
-<span class="font-title-md text-title-md font-semibold text-primary">Why Indoor Air Dynamics Matter</span>
-<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-              During atmospheric inversion and stagnation, indoor accumulation of cooking byproducts, metabolic CO2, and structural micro-seepage causes indoor pollutant exposure to exceed outdoor ambient levels by <strong class="text-on-surface">2 to 5 times</strong> without active building pressure balancing.
-            </p>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Script for client-side interactions -->
+  const station = AtmosphericService.activeStation;
 
-</div>
+  return `
+    <div class="relative w-full flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-container-high/30 via-surface-container-lowest to-surface-container-lowest overflow-y-auto px-4 md:px-8 py-6">
+      <div class="flex flex-col w-full gap-6">
+        <!-- Top Sanctuary Banner -->
+        <section class="flex flex-col gap-4">
+          <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+            <div class="flex flex-col gap-1 max-w-3xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-container/20 text-primary">
+                  <span class="material-symbols-outlined text-sm animate-pulse">shield_with_heart</span>
+                  <span class="text-xs uppercase tracking-wider font-semibold">Sanctuary Shield Console</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  Simulated IoT Sensor Demo (State Saved in DB)
+                </span>
+              </div>
+              <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mt-1">
+                Indoor Intelligence <span class="text-primary font-normal">•</span> Sanctuary Health Index
+              </h1>
+              <p class="text-sm text-on-surface-variant">
+                Room microclimate controls, filtration diagnostics, and protective indoor air protocols.
+              </p>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2.5">
+              <button id="purge-btn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-container text-white text-xs font-semibold hover:brightness-110 shadow-lg transition-all">
+                <span class="material-symbols-outlined text-lg">cyclone</span>
+                <span id="purge-btn-label">Trigger Pre-Ventilation Purge</span>
+              </button>
+              <button id="room-audit-btn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface text-xs font-semibold hover:border-primary/40 transition-all">
+                <span class="material-symbols-outlined text-lg text-primary">assessment</span>
+                <span>Generate Room Audit</span>
+              </button>
+              <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container border border-outline-variant/40">
+                <span class="text-xs text-outline uppercase font-semibold tracking-wider">Auto-Mesh</span>
+                <button id="mesh-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle Auto-Mesh"
+                  class="relative w-11 h-6 rounded-full bg-primary-container transition-colors duration-200">
+                  <span id="mesh-knob" class="absolute left-6 top-1 w-4 h-4 rounded-full bg-white shadow-md transition-all duration-200"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Summary Row -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-4 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase font-semibold text-outline">Sanctuary Score</span>
+                <span class="material-symbols-outlined text-primary">verified</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span id="sanc-overall-score" class="text-3xl font-extrabold text-on-surface">94</span>
+                <span class="text-sm text-outline">/ 100</span>
+              </div>
+              <div class="text-xs text-on-surface-variant mt-2">Exterior AQI ${station.aqi} vs Simulated Indoor Avg 17</div>
+            </div>
+
+            <div class="rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-4 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase font-semibold text-outline">Outdoor vs Indoor</span>
+                <span class="material-symbols-outlined text-secondary">compare_arrows</span>
+              </div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="text-3xl font-extrabold text-primary">-82%</span>
+                <span class="text-xs text-outline uppercase">Estimated Delta</span>
+              </div>
+              <div class="text-xs text-on-surface-variant mt-2">Outdoor ${station.metrics.pm25} µg/m³ → Indoor ~5.3 µg/m³</div>
+            </div>
+
+            <div class="rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-4 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase font-semibold text-outline">Envelope Status</span>
+                <span class="material-symbols-outlined text-primary">lock</span>
+              </div>
+              <div class="text-3xl font-extrabold text-on-surface mt-2" id="sanc-envelope-status">SEALED</div>
+              <div class="text-xs text-on-surface-variant mt-2">Next suggested flush: 16:30 – 17:15</div>
+            </div>
+
+            <div class="rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-4 shadow-md">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase font-semibold text-outline">Scrubber Mesh</span>
+                <span class="material-symbols-outlined text-emerald-400">air</span>
+              </div>
+              <div class="text-3xl font-extrabold text-on-surface mt-2">4 / 4</div>
+              <div class="text-xs text-on-surface-variant mt-2">Simulated Units Online • Avg Fan <span id="sanc-avg-fan">40%</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic 4 Room Cards Grid -->
+        <section class="flex flex-col gap-4">
+          <div>
+            <h2 class="font-headline-md text-lg font-bold text-on-surface">Microclimate Sanctuary Zones</h2>
+            <p class="text-xs text-outline">Configure zone scrubbers and check off protective maintenance tasks</p>
+          </div>
+          <div id="sanctuary-zones-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="text-xs text-outline p-4">Loading room zones...</div>
+          </div>
+        </section>
+
+        <!-- Lower Split Section: Fleet Table + Master Protocol Checklist -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-7 rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-5 shadow-md flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-on-surface">Purifier Fleet Status</h2>
+                <p class="text-xs text-outline">Simulated hardware control table synced with zone controls</p>
+              </div>
+              <span class="text-xs font-semibold text-primary bg-primary/15 px-2.5 py-1 rounded-full">Persisted Config</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="uppercase tracking-wider text-outline border-b border-outline-variant/30">
+                    <th class="py-2.5 px-2">Zone</th>
+                    <th class="py-2.5 px-2">Mode</th>
+                    <th class="py-2.5 px-2">Fan Speed</th>
+                    <th class="py-2.5 px-2">Filter Life</th>
+                    <th class="py-2.5 px-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="sanctuary-fleet-tbody" class="text-on-surface divide-y divide-outline-variant/20"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="xl:col-span-5 rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-5 shadow-md flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">checklist</span>
+                <h2 class="text-base font-bold text-on-surface">Master Protocol Checklist</h2>
+              </div>
+              <button id="complete-all-protocol-btn" class="text-xs font-semibold text-primary hover:underline">Complete All</button>
+            </div>
+
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-surface-container-low overflow-x-auto">
+              <button class="protocol-tab px-3 py-1 rounded-lg bg-primary-container text-white text-xs font-semibold whitespace-nowrap" data-filter="all">All Rooms</button>
+              <button class="protocol-tab px-3 py-1 rounded-lg text-outline hover:text-on-surface text-xs whitespace-nowrap" data-filter="urgent">Urgent</button>
+              <button class="protocol-tab px-3 py-1 rounded-lg text-outline hover:text-on-surface text-xs whitespace-nowrap" data-filter="routine">Daily Routine</button>
+              <button class="protocol-tab px-3 py-1 rounded-lg text-outline hover:text-on-surface text-xs whitespace-nowrap" data-filter="asthma">Asthma Guard</button>
+            </div>
+
+            <div id="master-protocol-list" class="flex flex-col gap-2 max-h-72 overflow-y-auto"></div>
+          </div>
+        </section>
+      </div>
     </div>
   `;
 }
 
-export function initIndoorSanctuary() {
-  document.querySelectorAll('button').forEach(btn => {
-    if (btn.innerText.includes('Trigger Pre-Ventilation Purge') || btn.id === 'purge-btn') {
-      btn.onclick = () => {
-        const isPurging = SanctuaryService.togglePurge();
-        if (isPurging) {
-          btn.classList.add('bg-primary-container', 'text-white', 'animate-pulse');
-          showToast('Pre-Ventilation Purge triggered! All 4 scrubber nodes running at 100% capacity.', 'success');
-        } else {
-          btn.classList.remove('bg-primary-container', 'text-white', 'animate-pulse');
-          showToast('Purge cycle completed. Envelope sealed.', 'info');
-        }
-      };
-    }
+export async function initIndoorSanctuary() {
+  currentZones = await SanctuaryService.getZones();
+  renderZonesAndFleet();
+  renderProtocolChecklist();
 
-    if (btn.innerText.includes('Generate Room Audit')) {
-      btn.onclick = () => {
-        showModal({
-          title: 'Sanctuary Environmental Health Audit',
-          content: `
-            <div class="flex flex-col gap-3">
-              <div class="p-3 rounded-xl bg-surface-container-low border border-primary/20 flex items-center justify-between">
-                <div>
-                  <span class="text-xs text-outline uppercase font-semibold">Overall Sanctuary Health Index</span>
-                  <div class="text-2xl font-bold text-white">94 / 100 • Pristine</div>
-                </div>
-                <span class="material-symbols-outlined text-3xl text-emerald-400">verified_user</span>
+  const purgeBtn = document.getElementById('purge-btn');
+  const purgeLabel = document.getElementById('purge-btn-label');
+  if (purgeBtn) {
+    purgeBtn.onclick = async () => {
+      purgeActive = !purgeActive;
+      await SanctuaryService.setPurge(purgeActive);
+      currentZones = await SanctuaryService.getZones();
+      renderZonesAndFleet();
+      if (purgeLabel) purgeLabel.textContent = purgeActive ? 'Stop Pre-Ventilation Purge' : 'Trigger Pre-Ventilation Purge';
+      purgeBtn.classList.toggle('animate-pulse', purgeActive);
+      const envEl = document.getElementById('sanc-envelope-status');
+      if (envEl) envEl.textContent = purgeActive ? 'PURGING' : 'SEALED';
+      showToast(purgeActive ? 'Pre-Ventilation Purge triggered (all zones boosted to 100%).' : 'Purge stopped; units returned to Auto-Eco.', purgeActive ? 'success' : 'info');
+    };
+  }
+
+  const meshToggle = document.getElementById('mesh-toggle');
+  const meshKnob = document.getElementById('mesh-knob');
+  if (meshToggle && meshKnob) {
+    meshToggle.onclick = () => {
+      autoMeshEnabled = !autoMeshEnabled;
+      meshToggle.setAttribute('aria-checked', String(autoMeshEnabled));
+      meshToggle.classList.toggle('bg-primary-container', autoMeshEnabled);
+      meshToggle.classList.toggle('bg-surface-container-highest', !autoMeshEnabled);
+      meshKnob.classList.toggle('left-6', autoMeshEnabled);
+      meshKnob.classList.toggle('left-1', !autoMeshEnabled);
+      showToast(`Auto-Mesh coordination ${autoMeshEnabled ? 'enabled' : 'paused'}.`, 'info');
+    };
+  }
+
+  const auditBtn = document.getElementById('room-audit-btn');
+  if (auditBtn) {
+    auditBtn.onclick = () => {
+      const avgFan = currentZones.length ? Math.round(currentZones.reduce((s, z) => s + z.fan_speed, 0) / currentZones.length) : 35;
+      showModal({
+        title: 'Sanctuary Environmental Health Audit (Demo)',
+        content: `
+          <div class="flex flex-col gap-3">
+            <div class="p-3 rounded-xl bg-surface-container-low border border-primary/20 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-outline uppercase font-semibold">Sanctuary Score</span>
+                <div class="text-xl font-bold text-on-surface">94 / 100 • Optimal</div>
               </div>
+              <span class="material-symbols-outlined text-3xl text-emerald-400">verified_user</span>
             </div>
-          `,
-          confirmText: 'Download PDF Audit',
-          onConfirm: () => {
-            showToast('Sanctuary audit report downloaded successfully.', 'success');
-          }
-        });
-      };
-    }
+            <div class="text-xs space-y-1.5 text-on-surface-variant">
+              <div>• Monitored Zones: <strong class="text-on-surface">${currentZones.length}</strong></div>
+              <div>• Average Scrubber Fan Speed: <strong class="text-on-surface">${avgFan}%</strong></div>
+              <div>• Note: Room hardware metrics represent simulated demonstration telemetry.</div>
+            </div>
+          </div>
+        `,
+        confirmText: 'Download Summary',
+        onConfirm: () => {
+          const text = currentZones.map(z => `${z.name}: Mode=${z.purifier_mode}, Fan=${z.fan_speed}%, Filter=${z.filter_life}%`).join('\n');
+          const blob = new Blob([`AirAware AI Sanctuary Audit (Demo Telemetry)\n\n${text}`], { type: 'text/plain' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'sanctuary-audit.txt';
+          a.click();
+          showToast('Audit summary downloaded.', 'success');
+        }
+      });
+    };
+  }
 
-    if (btn.innerText.includes('Boost 100%')) {
-      btn.onclick = () => {
-        btn.classList.add('bg-primary-container', 'text-white');
-        showToast('Zone scrubber boosted to maximum 100% airflow for 15 minutes.', 'success');
+  document.querySelectorAll('.protocol-tab').forEach(tab => {
+    tab.onclick = () => {
+      activeProtocolFilter = tab.getAttribute('data-filter') || 'all';
+      document.querySelectorAll('.protocol-tab').forEach(t => {
+        t.classList.remove('bg-primary-container', 'text-white', 'font-semibold');
+        t.classList.add('text-outline');
+      });
+      tab.classList.add('bg-primary-container', 'text-white', 'font-semibold');
+      tab.classList.remove('text-outline');
+      renderProtocolChecklist();
+    };
+  });
+
+  const completeAllBtn = document.getElementById('complete-all-protocol-btn');
+  if (completeAllBtn) {
+    completeAllBtn.onclick = async () => {
+      await Promise.all(currentZones.map(z => SanctuaryService.updateZone(z.zone_id, { completeAll: true })));
+      currentZones = await SanctuaryService.getZones();
+      renderZonesAndFleet();
+      renderProtocolChecklist();
+      showToast('All sanctuary protocol tasks marked complete.', 'success');
+    };
+  }
+}
+
+function renderZonesAndFleet() {
+  const grid = document.getElementById('sanctuary-zones-grid');
+  const tbody = document.getElementById('sanctuary-fleet-tbody');
+  const avgFanEl = document.getElementById('sanc-avg-fan');
+
+  if (avgFanEl && currentZones.length > 0) {
+    const avg = Math.round(currentZones.reduce((s, z) => s + z.fan_speed, 0) / currentZones.length);
+    avgFanEl.textContent = `${avg}%`;
+  }
+
+  if (grid) {
+    grid.innerHTML = currentZones.map(zone => `
+      <div class="rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-5 flex flex-col gap-4 shadow-md">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-primary-container/20 text-primary">
+              <span class="material-symbols-outlined text-2xl">${escapeHtml(zone.icon)}</span>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-on-surface">${escapeHtml(zone.name)}</h3>
+              <span class="text-xs text-outline">${escapeHtml(zone.status)}</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-primary/15 text-primary">Demo AQI ${zone.aqi}</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 p-3 rounded-xl bg-surface-container-low text-center">
+          <div><span class="text-[10px] text-outline uppercase">PM2.5</span><div class="text-sm font-bold text-on-surface">${zone.pm25}</div></div>
+          <div><span class="text-[10px] text-outline uppercase">CO₂</span><div class="text-sm font-bold text-on-surface">${zone.co2} ppm</div></div>
+          <div><span class="text-[10px] text-outline uppercase">Temp</span><div class="text-sm font-bold text-on-surface">${zone.temp}°C</div></div>
+          <div><span class="text-[10px] text-outline uppercase">RH</span><div class="text-sm font-bold text-on-surface">${zone.humidity}%</div></div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+          <div>
+            <div class="text-xs font-semibold text-on-surface">${escapeHtml(zone.purifier_mode)} • ${zone.fan_speed}% Fan</div>
+            <div class="text-[11px] text-outline">HEPA Filter Life: ${zone.filter_life}%</div>
+          </div>
+          <button type="button" data-zone-id="${escapeHtml(zone.zone_id)}" class="configure-zone-btn px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/40 text-xs font-semibold text-on-surface hover:border-primary/50 transition-colors">
+            Configure
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          ${(zone.checklist || []).map(task => `
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/70 hover:bg-surface-container-high/60 cursor-pointer text-xs">
+              <input type="checkbox" class="zone-task-cb accent-primary w-4 h-4 rounded" data-zone-id="${escapeHtml(zone.zone_id)}" data-task-id="${escapeHtml(task.id)}" ${task.done ? 'checked' : ''} />
+              <span class="${task.done ? 'line-through text-outline' : 'text-on-surface'}">${escapeHtml(task.label)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    grid.querySelectorAll('.configure-zone-btn').forEach(btn => {
+      btn.onclick = () => openZoneConfigModal(btn.getAttribute('data-zone-id'));
+    });
+
+    grid.querySelectorAll('.zone-task-cb').forEach(cb => {
+      cb.onchange = async () => {
+        const zoneId = cb.getAttribute('data-zone-id');
+        const taskId = cb.getAttribute('data-task-id');
+        await SanctuaryService.updateZone(zoneId, { toggleTaskId: taskId });
+        currentZones = await SanctuaryService.getZones();
+        renderZonesAndFleet();
+        renderProtocolChecklist();
       };
+    });
+  }
+
+  if (tbody) {
+    tbody.innerHTML = currentZones.map(z => `
+      <tr class="hover:bg-surface-container-high/40">
+        <td class="py-2.5 px-2 font-semibold">${escapeHtml(z.name)}</td>
+        <td class="py-2.5 px-2 text-on-surface-variant">${escapeHtml(z.purifier_mode)}</td>
+        <td class="py-2.5 px-2 font-semibold text-primary">${z.fan_speed}%</td>
+        <td class="py-2.5 px-2">${z.filter_life}%</td>
+        <td class="py-2.5 px-2 text-right">
+          <button type="button" data-boost-zone="${escapeHtml(z.zone_id)}" class="boost-zone-btn px-2.5 py-1 rounded-lg bg-primary/15 text-primary hover:bg-primary-container hover:text-white text-[11px] font-semibold transition-colors">
+            Boost 100%
+          </button>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('.boost-zone-btn').forEach(btn => {
+      btn.onclick = async () => {
+        const zoneId = btn.getAttribute('data-boost-zone');
+        await SanctuaryService.updateZone(zoneId, { fanSpeed: 100, purifierMode: 'Boost 100%' });
+        currentZones = await SanctuaryService.getZones();
+        renderZonesAndFleet();
+        showToast('Zone purifier boosted to 100%.', 'success');
+      };
+    });
+  }
+}
+
+function renderProtocolChecklist() {
+  const listEl = document.getElementById('master-protocol-list');
+  if (!listEl) return;
+
+  const allTasks = [];
+  currentZones.forEach(z => {
+    (z.checklist || []).forEach(t => {
+      allTasks.push({ ...t, zoneId: z.zone_id, zoneName: z.name });
+    });
+  });
+
+  const filtered = activeProtocolFilter === 'all'
+    ? allTasks
+    : allTasks.filter(t => t.category === activeProtocolFilter);
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="text-xs text-outline p-4 text-center">No protocol tasks in this category.</div>';
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(t => `
+    <div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low text-xs gap-2">
+      <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+        <input type="checkbox" class="master-task-cb accent-primary w-4 h-4 rounded" data-zone-id="${escapeHtml(t.zoneId)}" data-task-id="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''} />
+        <div>
+          <div class="${t.done ? 'line-through text-outline' : 'text-on-surface font-medium'}">${escapeHtml(t.label)}</div>
+          <div class="text-[10px] text-outline">${escapeHtml(t.zoneName)} • ${escapeHtml(t.category)}</div>
+        </div>
+      </label>
+      <button type="button" data-flush-zone="${escapeHtml(t.zoneId)}" class="mini-flush-btn px-2 py-1 rounded-lg bg-surface-container-high text-primary hover:bg-primary-container hover:text-white text-[10px] font-semibold">
+        Flush
+      </button>
+    </div>
+  `).join('');
+
+  listEl.querySelectorAll('.master-task-cb').forEach(cb => {
+    cb.onchange = async () => {
+      await SanctuaryService.updateZone(cb.getAttribute('data-zone-id'), { toggleTaskId: cb.getAttribute('data-task-id') });
+      currentZones = await SanctuaryService.getZones();
+      renderZonesAndFleet();
+      renderProtocolChecklist();
+    };
+  });
+
+  listEl.querySelectorAll('.mini-flush-btn').forEach(btn => {
+    btn.onclick = async () => {
+      const zId = btn.getAttribute('data-flush-zone');
+      await SanctuaryService.updateZone(zId, { fanSpeed: 85, purifierMode: 'CO2 Flush' });
+      currentZones = await SanctuaryService.getZones();
+      renderZonesAndFleet();
+      showToast('Triggered 3-minute mechanical air flush in selected zone.', 'success');
+    };
+  });
+}
+
+function openZoneConfigModal(zoneId) {
+  const zone = currentZones.find(z => z.zone_id === zoneId);
+  if (!zone) return;
+
+  showModal({
+    title: `Configure ${zone.name} Purifier`,
+    content: `
+      <div class="flex flex-col gap-4">
+        <div>
+          <label for="modal-zone-mode" class="block text-xs font-semibold uppercase text-outline mb-1">Operating Mode</label>
+          <select id="modal-zone-mode" class="w-full bg-surface-container-low border border-outline-variant/60 rounded-xl p-2.5 text-sm text-on-surface">
+            ${['Auto-Eco', 'Whisper Silent', 'Active Eco', 'Turbo Extract', 'Boost 100%'].map(m =>
+              `<option value="${m}" ${zone.purifier_mode === m ? 'selected' : ''}>${m}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <div>
+          <label for="modal-zone-fan" class="block text-xs font-semibold uppercase text-outline mb-1">
+            Fan Speed: <span id="modal-fan-val" class="text-primary">${zone.fan_speed}%</span>
+          </label>
+          <input type="range" id="modal-zone-fan" min="10" max="100" step="5" value="${zone.fan_speed}" class="w-full accent-primary" />
+        </div>
+      </div>
+    `,
+    confirmText: 'Save Zone Config',
+    onConfirm: async () => {
+      const mode = document.getElementById('modal-zone-mode')?.value || zone.purifier_mode;
+      const speed = Number(document.getElementById('modal-zone-fan')?.value || zone.fan_speed);
+      await SanctuaryService.updateZone(zoneId, { purifierMode: mode, fanSpeed: speed });
+      currentZones = await SanctuaryService.getZones();
+      renderZonesAndFleet();
+      showToast(`${zone.name} updated to ${mode} (${speed}%).`, 'success');
     }
   });
+
+  const slider = document.getElementById('modal-zone-fan');
+  const label = document.getElementById('modal-fan-val');
+  if (slider && label) {
+    slider.oninput = () => { label.textContent = `${slider.value}%`; };
+  }
 }

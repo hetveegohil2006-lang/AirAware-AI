@@ -1,9 +1,10 @@
-// Toast Notification Utility
+// Accessible & XSS-Safe Toast Notification Utility
 export function showToast(message, type = 'info', duration = 3500) {
   let container = document.getElementById('toast-container');
   if (!container) {
     container = document.createElement('div');
     container.id = 'toast-container';
+    container.setAttribute('aria-live', 'polite');
     document.body.appendChild(container);
   }
 
@@ -25,15 +26,21 @@ export function showToast(message, type = 'info', duration = 3500) {
 
   const toast = document.createElement('div');
   toast.className = 'toast';
-  toast.innerHTML = `
-    <span class="material-symbols-outlined ${colors[type] || 'text-primary'}">${icons[type] || 'info'}</span>
-    <span class="text-sm font-medium text-white">${message}</span>
-  `;
+  toast.setAttribute('role', 'status');
 
+  const iconEl = document.createElement('span');
+  iconEl.className = `material-symbols-outlined ${colors[type] || 'text-primary'}`;
+  iconEl.textContent = icons[type] || 'info';
+
+  const textEl = document.createElement('span');
+  textEl.className = 'text-sm font-medium text-on-surface';
+  textEl.textContent = String(message || '');
+
+  toast.appendChild(iconEl);
+  toast.appendChild(textEl);
   container.appendChild(toast);
-  requestAnimationFrame(() => {
-    toast.classList.add('show');
-  });
+
+  requestAnimationFrame(() => toast.classList.add('show'));
 
   setTimeout(() => {
     toast.classList.remove('show');
