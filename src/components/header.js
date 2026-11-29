@@ -3,6 +3,7 @@ import { LocationService } from '../services/locationService.js';
 import { AtmosphericService } from '../services/atmosphericService.js';
 import { AuthService } from '../services/authService.js';
 import { escapeHtml } from '../utils/sanitize.js';
+import { getAqiDetails, getAqiBadgeClass } from '../utils/aqiUtils.js';
 
 export function renderHeader() {
   const { country, city } = LocationService.getCurrentLocation();
@@ -11,7 +12,8 @@ export function renderHeader() {
   const currentUser = AuthService.getCurrentUser() || { name: 'Guest User', email: '' };
   const isLight = document.documentElement.classList.contains('light');
 
-  const aqiColorClass = station.aqi <= 50 ? 'text-emerald-400' : (station.aqi <= 100 ? 'text-amber-400' : 'text-rose-400');
+  const aqiInfo = getAqiDetails(station.aqi);
+  const aqiColorClass = aqiInfo.colorClass;
 
   return `
     <div class="flex items-center gap-2 md:gap-4">
@@ -70,8 +72,8 @@ export function renderHeader() {
                     <div class="text-xs font-semibold text-on-surface">${escapeHtml(cty.name)}</div>
                     <div class="text-[10px] text-outline">${escapeHtml(cty.station)}</div>
                   </div>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${cty.aqi <= 50 ? 'bg-emerald-500/20 text-emerald-400' : (cty.aqi <= 100 ? 'bg-amber-500/20 text-amber-400' : 'bg-rose-500/20 text-rose-400')}">
-                    Demo AQI ${cty.aqi}
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold ${getAqiBadgeClass(cty.aqi)}">
+                    AQI ${cty.aqi}
                   </span>
                 </button>
               `).join('')}

@@ -123,6 +123,15 @@ userDataRouter.patch('/planner/:id/toggle', (req, res) => {
   return res.json({ success: true, completed: Boolean(nextVal) });
 });
 
+userDataRouter.delete('/planner/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const db = getDb();
+  const row = db.prepare('SELECT * FROM planner_events WHERE id = ? AND user_id = ?').get(id, req.user.id);
+  if (!row) return res.status(404).json({ success: false, error: 'Event not found.' });
+  db.prepare('DELETE FROM planner_events WHERE id = ? AND user_id = ?').run(id, req.user.id);
+  return res.json({ success: true, message: 'Event deleted successfully.' });
+});
+
 userDataRouter.post('/planner/auto-reschedule', (req, res) => {
   const db = getDb();
   const events = db.prepare('SELECT * FROM planner_events WHERE user_id = ?').all(req.user.id);

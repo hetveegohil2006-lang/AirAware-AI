@@ -4,6 +4,7 @@ import { AtmosphericService } from '../services/atmosphericService.js';
 import { showToast } from '../utils/toast.js';
 import { showModal } from '../utils/modal.js';
 import { escapeHtml } from '../utils/sanitize.js';
+import { getAqiColor, getAqiBadgeClass, getAqiDetails } from '../utils/aqiUtils.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -326,7 +327,7 @@ function renderCityMarkers(country, activeCity) {
 
   country.cities.forEach(city => {
     const scaledAqi = Math.max(8, Math.round(city.aqi * activeAltitudeScale));
-    const aqiColor = scaledAqi <= 50 ? '#4ade80' : (scaledAqi <= 100 ? '#fbbf24' : (scaledAqi <= 200 ? '#fb923c' : '#f43f5e'));
+    const aqiColor = getAqiColor(scaledAqi);
 
     if (heatmapEnabled) {
       L.circle(city.coords, {
@@ -413,7 +414,7 @@ function updateOverlayCard(country, city, station) {
   const badgeEl = document.getElementById('overlay-aqi-badge');
   if (badgeEl) {
     badgeEl.textContent = `AQI ${station.aqi} • ${station.status}`;
-    badgeEl.className = `shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${station.aqi <= 50 ? 'bg-emerald-500/20 text-emerald-400' : (station.aqi > 100 ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400')}`;
+    badgeEl.className = `shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${getAqiBadgeClass(station.aqi)}`;
   }
 
   const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };

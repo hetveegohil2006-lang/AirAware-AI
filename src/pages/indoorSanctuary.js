@@ -4,6 +4,7 @@ import { AtmosphericService } from '../services/atmosphericService.js';
 import { showToast } from '../utils/toast.js';
 import { showModal } from '../utils/modal.js';
 import { escapeHtml } from '../utils/sanitize.js';
+import { getAqiBadgeClass, getAqiDetails } from '../utils/aqiUtils.js';
 
 let currentZones = [];
 let activeProtocolFilter = 'all';
@@ -282,7 +283,7 @@ function renderZonesAndFleet() {
               <span class="text-xs text-outline">${escapeHtml(zone.status)}</span>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-primary/15 text-primary">Demo AQI ${zone.aqi}</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getAqiBadgeClass(zone.aqi)}">AQI ${zone.aqi} • ${getAqiDetails(zone.aqi).label}</span>
         </div>
 
         <div class="grid grid-cols-4 gap-2 p-3 rounded-xl bg-surface-container-low text-center">

@@ -5,6 +5,7 @@ import { ImpactService } from '../services/impactService.js';
 import { showToast } from '../utils/toast.js';
 import { showModal } from '../utils/modal.js';
 import { escapeHtml } from '../utils/sanitize.js';
+import { getAqiDetails, getAqiTextColorClass, getAqiBadgeClass, getAqiColor, AQI_LEVELS } from '../utils/aqiUtils.js';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -16,10 +17,9 @@ export function renderDashboard() {
   const station = AtmosphericService.activeStation;
   const { country, city } = LocationService.getCurrentLocation();
 
-  const aqiColor = station.aqi <= 50 ? 'text-emerald-400' : (station.aqi <= 100 ? 'text-amber-400' : 'text-rose-400');
-  const aqiBadgeBg = station.aqi <= 50
-    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-    : (station.aqi <= 100 ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' : 'bg-rose-500/20 text-rose-400 border-rose-500/30');
+  const aqiInfo = getAqiDetails(station.aqi);
+  const aqiColor = aqiInfo.colorClass;
+  const aqiBadgeBg = aqiInfo.bgBadgeClass;
 
   return `
     <div class="relative w-full flex-1 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-surface-container-high/30 via-surface-container-lowest to-surface-container-lowest overflow-y-auto px-4 md:px-8 py-6">
@@ -46,7 +46,11 @@ export function renderDashboard() {
             </p>
           </div>
         </div>
-        <div class="flex items-center gap-2 self-end md:self-auto shrink-0">
+        <div class="flex flex-wrap items-center gap-2 self-end md:self-auto shrink-0">
+          <button id="view-aqi-guide-btn" aria-label="Open EPA Air Quality Index guide" class="px-3 py-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-medium hover:border-primary/40 border border-outline-variant/40 transition-all flex items-center gap-1.5" title="EPA Air Quality Guide">
+            <span class="material-symbols-outlined text-sm text-primary">info</span>
+            <span>AQI Guide</span>
+          </button>
           <button id="refresh-live-aqi-btn" class="px-3 py-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-medium hover:border-primary/40 border border-outline-variant/40 transition-all flex items-center gap-1" title="Refresh Live Data">
             <span class="material-symbols-outlined text-sm">refresh</span>
             <span>Refresh</span>
@@ -208,6 +212,44 @@ export function renderDashboard() {
 export async function initDashboard() {
   initTrajectoryChart(AtmosphericService.activeStation.hourly);
 
+  const guideBtn = document.getElementById('view-aqi-guide-btn');
+  if (guideBtn) {
+    guideBtn.onclick = () => {
+      showModal({
+        title: 'US EPA Air Quality Index (AQI) Reference Guide',
+        content: `
+          <div class="flex flex-col gap-3 text-xs leading-relaxed max-h-[70vh] overflow-y-auto pr-1">
+            <p class="text-on-surface-variant">
+              The US EPA Air Quality Index runs from 0 to 500. Higher AQI values represent greater air pollution and higher risk of adverse health effects.
+            </p>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${Object.values(AQI_LEVELS).map(lvl => `
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${lvl.colorHex}"></span>
+                      <strong class="text-on-surface text-sm font-bold">${lvl.label}</strong>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${lvl.bgBadgeClass}">
+                      AQI ${lvl.min} – ${lvl.max}
+                    </span>
+                  </div>
+                  <div class="text-on-surface-variant text-[11px]">${lvl.advisory}</div>
+                  <div class="text-primary text-[11px] font-medium mt-0.5"><strong>Action:</strong> ${lvl.recommendation}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-2.5 rounded-xl bg-surface-container-high/60 border border-primary/20 text-[11px] text-outline">
+              <strong>WHO Guideline Contrast:</strong> WHO recommends annual mean PM2.5 not to exceed 5 µg/m³ and 24-hour mean not to exceed 15 µg/m³.
+            </div>
+          </div>
+        `,
+        confirmText: 'Understood',
+        onConfirm: () => {}
+      });
+    };
+  }
+
   const planBtn = document.getElementById('view-plan-btn');
   if (planBtn) planBtn.onclick = () => { window.location.hash = '#daily-planner'; };
 
@@ -304,8 +346,8 @@ function applyStationToDom(station) {
 
   const aqiValEl = document.getElementById('dash-aqi-value');
   if (aqiValEl) {
-    const color = station.aqi <= 50 ? 'text-emerald-400' : (station.aqi <= 100 ? 'text-amber-400' : 'text-rose-400');
-    aqiValEl.className = `font-display-lg text-5xl font-extrabold ${color}`;
+    const aqiMeta = getAqiDetails(station.aqi);
+    aqiValEl.className = `font-display-lg text-5xl font-extrabold ${aqiMeta.colorClass}`;
   }
 
   const headerAqi = document.getElementById('header-aqi-display');
