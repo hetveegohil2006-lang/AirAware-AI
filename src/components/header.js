@@ -96,7 +96,7 @@ export function renderHeader() {
     <div class="flex items-center gap-2 md:gap-3">
       <!-- Clean Air Index Badge -->
       <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high/80 border border-outline-variant/40">
-        <span class="w-2 h-2 rounded-full ${station.aqi <= 50 ? 'bg-emerald-400' : (station.aqi <= 100 ? 'bg-amber-400' : 'bg-rose-400')}"></span>
+        <span class="w-2 h-2 rounded-full ${aqiInfo.dotClass}"></span>
         <span class="font-label-md text-xs text-on-surface font-semibold">AQI: <span id="header-aqi-display" class="${aqiColorClass} font-bold">${escapeHtml(station.status)} (${station.aqi})</span></span>
       </div>
 

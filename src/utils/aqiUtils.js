@@ -141,3 +141,66 @@ export function pm25ToAqi(pm25) {
   if (c > 500.4) return 500;
   return 0;
 }
+
+/**
+ * Standardized Pollutant Profiles with biological health impacts & WHO benchmarks
+ */
+export const POLLUTANT_PROFILES = {
+  pm25: {
+    name: 'PM2.5 (Fine Particulate Matter)',
+    particleSize: '< 2.5 µm',
+    sources: 'Vehicle combustion, industrial emissions, wood burning, crop burning',
+    healthImpact: 'Can penetrate deep into the alveolar sacs of lungs and enter the bloodstream, elevating risks of asthma, strokes, and cardiovascular distress.',
+    whoTarget: '5 µg/m³ annual mean, 15 µg/m³ 24-hour mean',
+    protection: 'Wear certified N95/FFP2 respirators during high exposure; run true HEPA filtration indoors.'
+  },
+  pm10: {
+    name: 'PM10 (Inhalable Coarse Particles)',
+    particleSize: '< 10 µm',
+    sources: 'Road dust, construction sites, windblown soil, pollen and mold fragments',
+    healthImpact: 'Irritates eyes, nose, throat and upper airways; exacerbates allergic rhinitis, coughing, and chronic bronchitis.',
+    whoTarget: '15 µg/m³ annual mean, 45 µg/m³ 24-hour mean',
+    protection: 'Use fine-mesh window screens, wet-wipe indoor surfaces, and avoid dusty unpaved transit corridors.'
+  },
+  no2: {
+    name: 'NO₂ (Nitrogen Dioxide)',
+    particleSize: 'Gaseous',
+    sources: 'Internal combustion engines (especially diesel), thermal power generation, gas stoves',
+    healthImpact: 'Causes airway inflammation and significantly increases susceptibility to respiratory infections and pediatric asthma.',
+    whoTarget: '10 µg/m³ annual mean, 25 µg/m³ 24-hour mean',
+    protection: 'Use rapid rail transit rather than highway congestion; run kitchen range hoods when cooking.'
+  },
+  o3: {
+    name: 'O₃ (Ground-Level Ozone / Smog)',
+    particleSize: 'Photochemical Gas',
+    sources: 'Photochemical reaction between VOCs and NOx in the presence of intense sunlight and heat',
+    healthImpact: 'Potent lung irritant; triggers chest tightness, shortness of breath, coughing, and reduced lung capacity during outdoor exercise.',
+    whoTarget: '100 µg/m³ 8-hour daily maximum',
+    protection: 'Schedule aerobic workouts for early morning before peak solar intensity triggers photochemical ozone buildup.'
+  },
+  so2: {
+    name: 'SO₂ (Sulfur Dioxide)',
+    particleSize: 'Gaseous',
+    sources: 'Combustion of fossil fuels containing sulfur (coal, diesel, industrial smelters)',
+    healthImpact: 'Triggers acute bronchoconstriction in individuals with asthma within minutes of exposure.',
+    whoTarget: '40 µg/m³ 24-hour mean',
+    protection: 'Stay in sealed indoor environments with activated carbon filters during industrial inversion alerts.'
+  },
+  co: {
+    name: 'CO (Carbon Monoxide)',
+    particleSize: 'Gaseous',
+    sources: 'Incomplete combustion of carbonaceous fuels (idling vehicles, biomass, malfunctioning boilers)',
+    healthImpact: 'Binds to hemoglobin with 200x affinity of oxygen, depriving vital organs of oxygen.',
+    whoTarget: '4 mg/m³ 24-hour mean',
+    protection: 'Install certified CO alarms; eliminate engine idling in garages and enclosed spaces.'
+  }
+};
+
+/**
+ * Returns pollutant profile data for a specific pollutant key
+ * @param {'pm25'|'pm10'|'no2'|'o3'|'so2'|'co'} key
+ */
+export function getPollutantInfo(key) {
+  return POLLUTANT_PROFILES[key] || null;
+}
+

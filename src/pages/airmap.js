@@ -119,7 +119,7 @@ export function renderAirMap() {
                 <span class="truncate">${escapeHtml(city.name)}, ${escapeHtml(city.state || country.name)}</span>
               </h3>
             </div>
-            <span id="overlay-aqi-badge" class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${station.aqi <= 50 ? 'bg-emerald-500/20 text-emerald-400' : (station.aqi > 100 ? 'bg-rose-500/20 text-rose-400' : 'bg-amber-500/20 text-amber-400')}">
+            <span id="overlay-aqi-badge" class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${getAqiBadgeClass(station.aqi)}">
               AQI ${station.aqi} • ${escapeHtml(station.status)}
             </span>
           </div>
@@ -283,7 +283,7 @@ export async function initAirMap() {
                 <span class="text-xs text-outline uppercase font-semibold">Reference Area</span>
                 <div class="text-base font-bold text-on-surface">${escapeHtml(cur.city.station)}</div>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${station.aqi <= 50 ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getAqiBadgeClass(station.aqi)}">
                 AQI ${station.aqi} • ${escapeHtml(station.status)}
               </span>
             </div>

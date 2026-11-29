@@ -39,6 +39,10 @@ export function renderIndoorSanctuary() {
             </div>
 
             <div class="flex items-center flex-wrap gap-2.5">
+              <button id="cadr-guide-btn" aria-label="Open CADR and Indoor Air Science Guide" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-surface text-xs font-semibold hover:border-primary/40 transition-all">
+                <span class="material-symbols-outlined text-lg text-primary">menu_book</span>
+                <span>CADR & Air Guide</span>
+              </button>
               <button id="purge-btn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-container text-white text-xs font-semibold hover:brightness-110 shadow-lg transition-all">
                 <span class="material-symbols-outlined text-lg">cyclone</span>
                 <span id="purge-btn-label">Trigger Pre-Ventilation Purge</span>
@@ -169,6 +173,55 @@ export async function initIndoorSanctuary() {
   renderZonesAndFleet();
   renderProtocolChecklist();
 
+  const cadrBtn = document.getElementById('cadr-guide-btn');
+  if (cadrBtn) {
+    cadrBtn.onclick = () => {
+      showModal({
+        title: 'Indoor Air Science, CADR Sizing & Ventilation Guide',
+        content: `
+          <div class="flex flex-col gap-3 text-xs leading-relaxed max-h-[70vh] overflow-y-auto pr-1">
+            <div class="p-3 rounded-xl bg-surface-container-low border border-primary/20">
+              <h4 class="font-bold text-sm text-on-surface flex items-center gap-1.5 mb-1">
+                <span class="material-symbols-outlined text-primary text-base">calculate</span>
+                <span>CADR (Clean Air Delivery Rate) Rule of Thumb</span>
+              </h4>
+              <p class="text-on-surface-variant">
+                AHAM recommends a CADR equal to at least <strong>two-thirds of the room's floor area</strong> in square feet (CADR = Room Sq Ft × 2/3). For example, a 300 sq ft living room requires a minimum smoke CADR of 200 CFM to deliver 5 Air Changes per Hour (ACH).
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <strong class="text-on-surface text-xs block mb-1">CO₂ Concentration Guidelines</strong>
+                <ul class="space-y-1 text-on-surface-variant text-[11px]">
+                  <li>• <strong>< 800 ppm:</strong> Optimal cognitive performance</li>
+                  <li>• <strong>800–1000 ppm:</strong> Acceptable indoor baseline</li>
+                  <li>• <strong>> 1000 ppm:</strong> Drowsiness & loss of focus</li>
+                  <li>• <strong>> 1500 ppm:</strong> Severe decision-making impairment</li>
+                </ul>
+              </div>
+
+              <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <strong class="text-on-surface text-xs block mb-1">Filtration Media Responsibilities</strong>
+                <ul class="space-y-1 text-on-surface-variant text-[11px]">
+                  <li>• <strong>True HEPA (H13):</strong> Traps 99.97% of PM2.5, pollen, dander, and mold spores</li>
+                  <li>• <strong>Activated Carbon:</strong> Adsorbs cooking VOCs, benzene, ozone, and odors</li>
+                  <li>• <strong>Pre-filter:</strong> Extends main HEPA life by capturing hair & coarse dust</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-surface-container-high/60 border border-primary/20 text-[11px] text-outline">
+              <strong>Sanctuary Recommendation:</strong> Maintain bedroom doors latched with HEPA units operating at whisper speed (< 32 dB) throughout sleep cycles to ensure PM2.5 remains below 5 µg/m³.
+            </div>
+          </div>
+        `,
+        confirmText: 'Understood',
+        onConfirm: () => {}
+      });
+    };
+  }
+
   const purgeBtn = document.getElementById('purge-btn');
   const purgeLabel = document.getElementById('purge-btn-label');
   if (purgeBtn) {
@@ -260,6 +313,67 @@ export async function initIndoorSanctuary() {
   }
 }
 
+function renderZoneCard(zone) {
+  return `
+    <div class="rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-5 flex flex-col gap-4 shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-primary-container/20 text-primary">
+            <span class="material-symbols-outlined text-2xl">${escapeHtml(zone.icon)}</span>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-on-surface">${escapeHtml(zone.name)}</h3>
+            <span class="text-xs text-outline">${escapeHtml(zone.status)}</span>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getAqiBadgeClass(zone.aqi)}">AQI ${zone.aqi} • ${getAqiDetails(zone.aqi).label}</span>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 p-3 rounded-xl bg-surface-container-low text-center">
+        <div><span class="text-[10px] text-outline uppercase">PM2.5</span><div class="text-sm font-bold text-on-surface">${zone.pm25}</div></div>
+        <div><span class="text-[10px] text-outline uppercase">CO₂</span><div class="text-sm font-bold text-on-surface">${zone.co2} ppm</div></div>
+        <div><span class="text-[10px] text-outline uppercase">Temp</span><div class="text-sm font-bold text-on-surface">${zone.temp}°C</div></div>
+        <div><span class="text-[10px] text-outline uppercase">RH</span><div class="text-sm font-bold text-on-surface">${zone.humidity}%</div></div>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
+        <div>
+          <div class="text-xs font-semibold text-on-surface">${escapeHtml(zone.purifier_mode)} • ${zone.fan_speed}% Fan</div>
+          <div class="text-[11px] text-outline">HEPA Filter Life: ${zone.filter_life}%</div>
+        </div>
+        <button type="button" data-zone-id="${escapeHtml(zone.zone_id)}" class="configure-zone-btn px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/40 text-xs font-semibold text-on-surface hover:border-primary/50 transition-colors">
+          Configure
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        ${(zone.checklist || []).map(task => `
+          <label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/70 hover:bg-surface-container-high/60 cursor-pointer text-xs">
+            <input type="checkbox" class="zone-task-cb accent-primary w-4 h-4 rounded" data-zone-id="${escapeHtml(zone.zone_id)}" data-task-id="${escapeHtml(task.id)}" ${task.done ? 'checked' : ''} />
+            <span class="${task.done ? 'line-through text-outline' : 'text-on-surface'}">${escapeHtml(task.label)}</span>
+          </label>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderFleetRow(z) {
+  return `
+    <tr class="hover:bg-surface-container-high/40">
+      <td class="py-2.5 px-2 font-semibold">${escapeHtml(z.name)}</td>
+      <td class="py-2.5 px-2 text-on-surface-variant">${escapeHtml(z.purifier_mode)}</td>
+      <td class="py-2.5 px-2 font-semibold text-primary">${z.fan_speed}%</td>
+      <td class="py-2.5 px-2">${z.filter_life}%</td>
+      <td class="py-2.5 px-2 text-right">
+        <button type="button" data-boost-zone="${escapeHtml(z.zone_id)}" class="boost-zone-btn px-2.5 py-1 rounded-lg bg-primary/15 text-primary hover:bg-primary-container hover:text-white text-[11px] font-semibold transition-colors">
+          Boost 100%
+        </button>
+      </td>
+    </tr>
+  `;
+}
+
 function renderZonesAndFleet() {
   const grid = document.getElementById('sanctuary-zones-grid');
   const tbody = document.getElementById('sanctuary-fleet-tbody');
@@ -271,48 +385,7 @@ function renderZonesAndFleet() {
   }
 
   if (grid) {
-    grid.innerHTML = currentZones.map(zone => `
-      <div class="rounded-2xl bg-surface-container/90 border border-outline-variant/40 p-5 flex flex-col gap-4 shadow-md">
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <div class="p-2.5 rounded-xl bg-primary-container/20 text-primary">
-              <span class="material-symbols-outlined text-2xl">${escapeHtml(zone.icon)}</span>
-            </div>
-            <div>
-              <h3 class="text-base font-bold text-on-surface">${escapeHtml(zone.name)}</h3>
-              <span class="text-xs text-outline">${escapeHtml(zone.status)}</span>
-            </div>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getAqiBadgeClass(zone.aqi)}">AQI ${zone.aqi} • ${getAqiDetails(zone.aqi).label}</span>
-        </div>
-
-        <div class="grid grid-cols-4 gap-2 p-3 rounded-xl bg-surface-container-low text-center">
-          <div><span class="text-[10px] text-outline uppercase">PM2.5</span><div class="text-sm font-bold text-on-surface">${zone.pm25}</div></div>
-          <div><span class="text-[10px] text-outline uppercase">CO₂</span><div class="text-sm font-bold text-on-surface">${zone.co2} ppm</div></div>
-          <div><span class="text-[10px] text-outline uppercase">Temp</span><div class="text-sm font-bold text-on-surface">${zone.temp}°C</div></div>
-          <div><span class="text-[10px] text-outline uppercase">RH</span><div class="text-sm font-bold text-on-surface">${zone.humidity}%</div></div>
-        </div>
-
-        <div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low">
-          <div>
-            <div class="text-xs font-semibold text-on-surface">${escapeHtml(zone.purifier_mode)} • ${zone.fan_speed}% Fan</div>
-            <div class="text-[11px] text-outline">HEPA Filter Life: ${zone.filter_life}%</div>
-          </div>
-          <button type="button" data-zone-id="${escapeHtml(zone.zone_id)}" class="configure-zone-btn px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline-variant/40 text-xs font-semibold text-on-surface hover:border-primary/50 transition-colors">
-            Configure
-          </button>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          ${(zone.checklist || []).map(task => `
-            <label class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low/70 hover:bg-surface-container-high/60 cursor-pointer text-xs">
-              <input type="checkbox" class="zone-task-cb accent-primary w-4 h-4 rounded" data-zone-id="${escapeHtml(zone.zone_id)}" data-task-id="${escapeHtml(task.id)}" ${task.done ? 'checked' : ''} />
-              <span class="${task.done ? 'line-through text-outline' : 'text-on-surface'}">${escapeHtml(task.label)}</span>
-            </label>
-          `).join('')}
-        </div>
-      </div>
-    `).join('');
+    grid.innerHTML = currentZones.map(renderZoneCard).join('');
 
     grid.querySelectorAll('.configure-zone-btn').forEach(btn => {
       btn.onclick = () => openZoneConfigModal(btn.getAttribute('data-zone-id'));
@@ -331,19 +404,7 @@ function renderZonesAndFleet() {
   }
 
   if (tbody) {
-    tbody.innerHTML = currentZones.map(z => `
-      <tr class="hover:bg-surface-container-high/40">
-        <td class="py-2.5 px-2 font-semibold">${escapeHtml(z.name)}</td>
-        <td class="py-2.5 px-2 text-on-surface-variant">${escapeHtml(z.purifier_mode)}</td>
-        <td class="py-2.5 px-2 font-semibold text-primary">${z.fan_speed}%</td>
-        <td class="py-2.5 px-2">${z.filter_life}%</td>
-        <td class="py-2.5 px-2 text-right">
-          <button type="button" data-boost-zone="${escapeHtml(z.zone_id)}" class="boost-zone-btn px-2.5 py-1 rounded-lg bg-primary/15 text-primary hover:bg-primary-container hover:text-white text-[11px] font-semibold transition-colors">
-            Boost 100%
-          </button>
-        </td>
-      </tr>
-    `).join('');
+    tbody.innerHTML = currentZones.map(renderFleetRow).join('');
 
     tbody.querySelectorAll('.boost-zone-btn').forEach(btn => {
       btn.onclick = async () => {

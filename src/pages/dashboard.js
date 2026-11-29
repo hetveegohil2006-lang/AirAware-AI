@@ -5,7 +5,7 @@ import { ImpactService } from '../services/impactService.js';
 import { showToast } from '../utils/toast.js';
 import { showModal } from '../utils/modal.js';
 import { escapeHtml } from '../utils/sanitize.js';
-import { getAqiDetails, getAqiTextColorClass, getAqiBadgeClass, getAqiColor, AQI_LEVELS } from '../utils/aqiUtils.js';
+import { getAqiDetails, getAqiTextColorClass, getAqiBadgeClass, getAqiColor, AQI_LEVELS, POLLUTANT_PROFILES } from '../utils/aqiUtils.js';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -84,7 +84,10 @@ export function renderDashboard() {
         <div class="p-5 rounded-2xl bg-surface-container/90 backdrop-blur-xl border border-outline-variant/40 shadow-lg flex flex-col justify-between">
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold text-outline uppercase tracking-wider">Particulate Density</span>
-            <span class="material-symbols-outlined text-primary text-lg">grain</span>
+            <button id="view-pollutants-guide-btn" aria-label="Learn about air pollutants and health effects" class="text-[11px] text-primary hover:underline font-semibold flex items-center gap-0.5">
+              <span>Health Guide</span>
+              <span class="material-symbols-outlined text-xs">info</span>
+            </button>
           </div>
           <div class="grid grid-cols-2 gap-3 my-3">
             <div>
@@ -250,6 +253,38 @@ export async function initDashboard() {
     };
   }
 
+  const pollGuideBtn = document.getElementById('view-pollutants-guide-btn');
+  if (pollGuideBtn) {
+    pollGuideBtn.onclick = () => {
+      showModal({
+        title: 'Atmospheric Pollutant Profiles & Biological Health Impact',
+        content: `
+          <div class="flex flex-col gap-3 text-xs leading-relaxed max-h-[70vh] overflow-y-auto pr-1">
+            <p class="text-on-surface-variant">
+              Comprehensive breakdown of atmospheric pollutants tracked by AirAware AI, their biological mechanisms, and medical protection strategies.
+            </p>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${Object.entries(POLLUTANT_PROFILES).map(([key, p]) => `
+                <div class="p-3 rounded-xl bg-surface-container-low border border-outline-variant/40 flex flex-col gap-1">
+                  <div class="flex items-center justify-between">
+                    <strong class="text-sm font-bold text-on-surface">${p.name}</strong>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-primary/15 text-primary border border-primary/20">${p.particleSize}</span>
+                  </div>
+                  <div class="text-[11px] text-on-surface-variant mt-0.5"><strong>Health Impact:</strong> ${p.healthImpact}</div>
+                  <div class="text-[11px] text-outline"><strong>Common Sources:</strong> ${p.sources}</div>
+                  <div class="text-[11px] text-secondary"><strong>WHO Target:</strong> ${p.whoTarget}</div>
+                  <div class="text-[11px] text-emerald-400 font-medium"><strong>Recommended Action:</strong> ${p.protection}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `,
+        confirmText: 'Understood',
+        onConfirm: () => {}
+      });
+    };
+  }
+
   const planBtn = document.getElementById('view-plan-btn');
   if (planBtn) planBtn.onclick = () => { window.location.hash = '#daily-planner'; };
 
@@ -385,7 +420,7 @@ function initTrajectoryChart(hourlyData) {
           borderWidth: 2.5,
           tension: 0.4,
           fill: true,
-          pointBackgroundColor: hourlyData.map(f => f.aqi <= 50 ? '#4ade80' : (f.aqi > 100 ? '#fb7185' : '#fbbf24')),
+          pointBackgroundColor: hourlyData.map(f => getAqiColor(f.aqi)),
           pointRadius: 3.5,
           pointHoverRadius: 6
         },

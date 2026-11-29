@@ -16,11 +16,11 @@ AirAware AI is a global atmospheric intelligence and personal air-quality planni
 
 - **Frontend**: HTML5, CSS3, Tailwind CSS v4 (`@tailwindcss/vite`), Vanilla JavaScript (ES6+), Vite, Chart.js, Leaflet.js, DOMPurify
 - **Backend**: Node.js (`>=22.13.0`), Express 5, `node:sqlite`, `@google/genai`, `bcryptjs`, `jsonwebtoken`, `cookie-parser`, `helmet`, `express-rate-limit`, `zod`
-- **Testing**: Node 24 Native Test Runner (`node --test`), Supertest (38 automated tests across 9 test suites, zero test framework overhead)
+- **Testing**: Node 24 Native Test Runner (`node --test`), Supertest (46 automated tests across 11 test suites, zero test framework overhead)
 
 ## Quality, Accessibility & Security Architecture
 
-- **Code Quality**: Clean modular architecture; centralized EPA AQI breakpoints & health recommendations (`src/utils/aqiUtils.js`); strict separation of concerns between UI components and backend persistence.
+- **Code Quality**: Clean modular architecture; decoupled static location datasets (`src/data/locationData.js`); centralized EPA AQI breakpoints & pollutant profiles (`src/utils/aqiUtils.js`); modular view functions (`renderZoneCard`, `renderFleetRow`); strict separation of concerns between UI components and backend persistence.
 - **Accessibility (WCAG 2.1 AA)**: Keyboard-navigable with unmistakable `:focus-visible` styling; native skip-to-content anchor; dynamic updates announced via `aria-live`; full support for `prefers-reduced-motion: reduce`.
 - **Security Engineering**: HTTP-only, SameSite=Lax JWT authentication cookies; Bcrypt (10 salt rounds); Helmet CSP headers restricting external scripts; Zod strict schema validation on all inputs; parameterized SQLite queries preventing SQL injection; multi-tier rate limiting on auth, AI, and general traffic.
 - **Environmental Problem Alignment**: Standardized EPA US AQI breakpoints (0-500) integrated with WHO 24-hour PM2.5 guidelines (15 µg/m³); clear distinction between live Open-Meteo satellite/ground telemetry and simulated room microclimates.

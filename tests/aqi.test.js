@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getAqiDetails, getAqiColor, getAqiTextColorClass, getAqiBadgeClass, pm25ToAqi, AQI_LEVELS } from '../src/utils/aqiUtils.js';
+import { getAqiDetails, getAqiColor, getAqiTextColorClass, getAqiBadgeClass, pm25ToAqi, AQI_LEVELS, POLLUTANT_PROFILES, getPollutantInfo } from '../src/utils/aqiUtils.js';
 
 describe('EPA AQI Breakpoints & Utility Suite', () => {
   it('correctly maps standard EPA AQI score boundaries to health categories', () => {
@@ -82,5 +82,19 @@ describe('EPA AQI Breakpoints & Utility Suite', () => {
     // Negative or NaN values handle gracefully
     assert.strictEqual(pm25ToAqi(-5), 0);
     assert.strictEqual(pm25ToAqi('invalid'), 0);
+  });
+
+  it('provides structured pollutant profiles with health risks and WHO guidelines', () => {
+    const pm25 = getPollutantInfo('pm25');
+    assert.ok(pm25 !== null);
+    assert.strictEqual(pm25.particleSize, '< 2.5 µm');
+    assert.ok(pm25.healthImpact.toLowerCase().includes('bloodstream') || pm25.healthImpact.toLowerCase().includes('lung'));
+    assert.ok(pm25.protection.includes('N95') || pm25.protection.includes('HEPA'));
+
+    const ozone = getPollutantInfo('o3');
+    assert.ok(ozone !== null);
+    assert.ok(ozone.sources.toLowerCase().includes('sunlight') || ozone.sources.toLowerCase().includes('voc'));
+
+    assert.strictEqual(getPollutantInfo('unknown_pollutant'), null);
   });
 });
