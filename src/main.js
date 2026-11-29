@@ -252,6 +252,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   await AuthService.initSession();
 
   LocationService.subscribe(() => {
+    // Prevent disrupting active Leaflet AirMap view during node inspection
+    if (currentRoute === 'airmap' && document.getElementById('leaflet-airmap')) {
+      const headerEl = document.getElementById('app-header');
+      if (headerEl) {
+        headerEl.innerHTML = renderHeader();
+        wireHeaderEvents();
+      }
+      return;
+    }
     refreshCurrentView();
   });
 

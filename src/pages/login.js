@@ -28,11 +28,25 @@ export function renderLogin() {
           </div>
           <h1 class="font-headline-sm text-lg sm:text-xl font-bold text-on-surface mt-1">Welcome Back</h1>
           <p class="text-xs text-outline mt-1 max-w-xs">Sign in to access your Atmospheric Intelligence Observatory</p>
+          
+          <div id="backend-status-badge" class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-surface-container-low border border-outline-variant/40 text-outline">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="backend-status-dot"></span>
+            <span id="backend-status-text">Checking backend connection...</span>
+          </div>
         </div>
 
         <div id="login-error-alert" role="alert" class="hidden mb-4 p-3 rounded-xl bg-error-container/30 border border-error/40 text-error text-xs flex items-center gap-2">
           <span class="material-symbols-outlined text-base shrink-0">error</span>
           <span id="login-error-text"></span>
+        </div>
+
+        <!-- Quick Demo Fill Button for Seamless Demo Video Recording -->
+        <div class="mb-4">
+          <button type="button" id="quick-demo-fill-btn"
+            class="w-full py-2.5 px-3 rounded-xl bg-primary/10 border border-primary/30 hover:bg-primary/20 text-primary font-medium text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
+            <span class="material-symbols-outlined text-sm">bolt</span>
+            <span>Use Demo Account (Dr. Aris Vance)</span>
+          </button>
         </div>
 
         <form id="login-form" class="space-y-4" novalidate>
@@ -108,6 +122,35 @@ export function initLogin() {
   const btnSpinner = document.getElementById('btn-spinner');
   const errorAlert = document.getElementById('login-error-alert');
   const errorText = document.getElementById('login-error-text');
+
+  // Check live backend connection status on load
+  const statusDot = document.getElementById('backend-status-dot');
+  const statusText = document.getElementById('backend-status-text');
+  AuthService.checkBackendHealth().then(isOnline => {
+    if (statusDot && statusText) {
+      if (isOnline) {
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        statusText.textContent = 'Live Backend Connected (Port 3001)';
+        statusText.className = 'text-emerald-400 font-medium';
+      } else {
+        statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        statusText.textContent = 'Offline Demo Ready (Start backend with npm start)';
+        statusText.className = 'text-amber-400 font-medium';
+      }
+    }
+  });
+
+  // Quick Demo Account Autofill
+  const demoFillBtn = document.getElementById('quick-demo-fill-btn');
+  if (demoFillBtn) {
+    demoFillBtn.onclick = () => {
+      if (emailInput) emailInput.value = 'aris.vance@deeporbital.org';
+      if (passwordInput) passwordInput.value = 'Password123';
+      errorAlert.classList.add('hidden');
+      showToast('Demo credentials applied: Dr. Aris Vance', 'info');
+      if (submitBtn) submitBtn.focus();
+    };
+  }
 
   const pwdToggle = document.getElementById('toggle-password-visibility');
   const pwdIcon = document.getElementById('pwd-icon');
@@ -197,7 +240,11 @@ export function initLogin() {
           return;
         }
 
-        showToast(`Welcome back, ${result.user.name}!`, 'success');
+        if (result.notice) {
+          showToast(result.notice, 'warning');
+        } else {
+          showToast(`Welcome back, ${result.user.name}!`, 'success');
+        }
         window.location.hash = '#overview';
       } catch (err) {
         errorText.textContent = 'An unexpected error occurred during sign in.';

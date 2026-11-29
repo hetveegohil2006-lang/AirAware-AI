@@ -362,6 +362,10 @@ function initTrajectoryChart(hourlyData) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: {
+        duration: 750,
+        easing: 'easeOutQuart'
+      },
       plugins: {
         legend: { labels: { color: tickColor, font: { family: 'Inter', size: 11 } } },
         tooltip: {

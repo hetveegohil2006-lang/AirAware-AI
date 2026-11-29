@@ -204,8 +204,11 @@ export async function initAirMap() {
   const citySelector = document.getElementById('map-city-selector');
   if (citySelector) {
     citySelector.onchange = () => {
-      const newLoc = LocationService.setCity(citySelector.value);
-      showToast(`Selected city: ${newLoc.city.name}`, 'info');
+      const cur = LocationService.getCurrentLocation();
+      const targetCity = cur.country.cities.find(c => c.id === citySelector.value);
+      if (targetCity) {
+        selectCityOnMap(cur.country, targetCity);
+      }
     };
   }
 
@@ -364,9 +367,43 @@ function renderCityMarkers(country, activeCity) {
     `);
 
     marker.on('click', () => {
-      LocationService.setCity(city.id);
+      selectCityOnMap(country, city);
     });
   });
+}
+
+function selectCityOnMap(country, city, triggerToast = true) {
+  if (!city) return;
+
+  // Persist silently without triggering global view re-render
+  LocationService.setCity(city.id, { silent: true });
+
+  // Update city dropdown if present
+  const citySelector = document.getElementById('map-city-selector');
+  if (citySelector && citySelector.value !== city.id) {
+    citySelector.value = city.id;
+  }
+
+  // Smoothly fly to city on the Leaflet map without resetting zoom or state
+  if (leafletMap) {
+    const targetZoom = Math.max(leafletMap.getZoom(), 11);
+    leafletMap.flyTo(city.coords, targetZoom, {
+      duration: 1.2,
+      easeLinearity: 0.25
+    });
+  }
+
+  // Update floating telemetry overlay card in-place
+  AtmosphericService.fetchLiveConditions(city).then(station => {
+    updateOverlayCard(country, city, station);
+  }).catch(() => {
+    const station = AtmosphericService.getStation(city.name);
+    updateOverlayCard(country, city, station);
+  });
+
+  if (triggerToast) {
+    showToast(`Atmospheric Node Selected: ${city.name} (${city.station})`, 'info');
+  }
 }
 
 function updateOverlayCard(country, city, station) {

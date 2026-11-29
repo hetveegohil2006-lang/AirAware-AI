@@ -6,10 +6,10 @@ export const AICopilotService = {
   getSuggestedPrompts() {
     const { city } = LocationService.getCurrentLocation();
     return [
+      `How can I reduce my exposure to air pollution today?`,
       `How can I reduce particulate exposure in ${city.name}?`,
       `When is the best time to ventilate my home in ${city.name}?`,
       `What are the most common sources of urban pollution?`,
-      `How does high humidity affect air quality and smog?`,
       `Practical tips for sensitive individuals during poor air days`
     ];
   },
